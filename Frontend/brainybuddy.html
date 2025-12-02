@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOVA • BrainyBuddy - Technical Learning</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+  <style>
+    :root {
+      --primary: #0d6efd;
+      --success: #198754;
+      --danger: #dc3545;
+      --warning: #ffc107;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+    }
+
+    .activity-card {
+      transition: transform 0.2s, box-shadow 0.2s;
+      height: 100%;
+      border: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .activity-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+
+    .quiz-option {
+      cursor: pointer;
+      transition: all 0.2s;
+      border-left: 4px solid transparent;
+    }
+
+    .quiz-option:hover {
+      background-color: #f8f9fa;
+      border-left-color: var(--primary);
+    }
+
+    .quiz-option.correct {
+      background-color: #d4edda;
+      border-color: var(--success);
+      border-left-color: var(--success);
+    }
+
+    .quiz-option.incorrect {
+      background-color: #f8d7da;
+      border-color: var(--danger);
+      border-left-color: var(--danger);
+    }
+
+    .quiz-option.selected {
+      background-color: #e7f1ff;
+      border-left-color: var(--primary);
+    }
+
+    .quiz-option.correct {
+      background-color: #d4edda !important;
+      border-left-color: #28a745 !important;
+      border-left-width: 4px;
+      font-weight: 500;
+    }
+
+    .quiz-option.incorrect {
+      background-color: #f8d7da !important;
+      border-left-color: #dc3545 !important;
+      border-left-width: 4px;
+      font-weight: 500;
+    }
+
+    .difficulty-badge {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.5rem;
+    }
+
+    .difficulty-easy {
+      background-color: #d4edda;
+      color: #155724;
+    }
+
+    .difficulty-medium {
+      background-color: #fff3cd;
+      color: #856404;
+    }
+
+    .difficulty-hard {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+
+    .progress {
+      height: 8px;
+    }
+
+    .flashcard {
+      width: 100%;
+      height: 250px;
+      perspective: 1000px;
+      margin: 20px 0;
+      cursor: pointer;
+    }
+
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+    }
+
+    .flashcard.flipped .flashcard-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-front, .flashcard-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      font-weight: 500;
+    }
+
+    .flashcard-front {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      flex-direction: column;
+    }
+
+    .flashcard-back {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: white;
+      transform: rotateY(180deg);
+    }
+
+    .coding-challenge {
+      background-color: #f8f9fa;
+      border-left: 4px solid var(--primary);
+      padding: 15px;
+      border-radius: 5px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9rem;
+    }
+
+    .timer-badge {
+      font-size: 1.25rem;
+      font-weight: bold;
+      display: inline-block;
+      min-width: 50px;
+    }
+
+    .timer-badge.warning {
+      color: var(--warning);
+    }
+
+    .timer-badge.danger {
+      color: var(--danger);
+    }
+
+    .result-card {
+      border-top: 4px solid var(--primary);
+      padding: 20px;
+      border-radius: 8px;
+      background-color: white;
+    }
+
+    .score-display {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(0,0,0,0.1);
+      border-radius: 50%;
+      border-top-color: var(--primary);
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .subject-tag {
+      display: inline-block;
+      background-color: #e7f1ff;
+      color: var(--primary);
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      margin-right: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .apt-problem-card {
+      background-color: white;
+      border: 1px solid #dee2e6;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+
+    .nav-link.active {
+      background-color: var(--primary) !important;
+      color: white !important;
+    }
+
+    .nav-link {
+      color: #666 !important;
+    }
+
+    .stat-box {
+      text-align: center;
+      padding: 15px;
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .stat-box .number {
+      font-size: 1.75rem;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .stat-box .label {
+      font-size: 0.85rem;
+      color: #666;
+    }
+
+    .apt-option {
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border-left: 4px solid transparent;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .apt-option:hover {
+      background-color: #f8f9fa;
+      border-left-color: var(--primary);
+      transform: translateX(5px);
+    }
+
+    .apt-option:disabled {
+      cursor: not-allowed;
+      opacity: 0.8;
+    }
+
+    .apt-option.correct {
+      background-color: #d4edda !important;
+      border-left-color: #28a745 !important;
+      border-left-width: 4px;
+      color: #155724 !important;
+    }
+
+    .apt-option.incorrect {
+      background-color: #f8d7da !important;
+      border-left-color: #dc3545 !important;
+      border-left-width: 4px;
+      color: #721c24 !important;
+    }
+
+    .option-badge {
+      display: inline-block;
+      min-width: 28px;
+      height: 28px;
+      background-color: var(--primary);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body class="bg-light">
+  <nav class="navbar navbar-dark bg-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="index.html">
+        <img src="assets/logo.png" alt="" style="height:32px;" onerror="this.style.display='none'"/>
+        <span class="ms-2 fw-semibold">NOVA • BrainyBuddy</span>
+      </a>
+      <span class="navbar-text text-light"><small>Technical Learning Hub</small></span>
+    </div>
+  </nav>
+
+  <div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <h1 class="h2 mb-1"><i class="bi bi-mortarboard-fill me-2 text-primary"></i>BrainyBuddy</h1>
+        <p class="text-muted">Master technical concepts through quizzes, aptitude challenges, and flashcards</p>
+      </div>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="row mb-4">
+      <div class="col-md-3 col-sm-6 mb-3">
+        <div class="stat-box">
+          <div class="number" id="totalAttempts">0</div>
+          <div class="label">Quiz Attempts</div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6 mb-3">
+        <div class="stat-box">
+          <div class="number" id="bestScore">0%</div>
+          <div class="label">Best Score</div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6 mb-3">
+        <div class="stat-box">
+          <div class="number" id="totalPoints" style="color: #FFD700;">0</div>
+          <div class="label">Total Points 🎯</div>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6 mb-3">
+        <div class="stat-box">
+          <div class="number" id="aptitudeScore">0</div>
+          <div class="label">Aptitude Pts</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Activity Navigation -->
+    <ul class="nav nav-pills mb-4" id="activityTabs" role="tablist">
+      <li class="nav-item">
+        <button class="nav-link active" id="quiz-tab" data-bs-toggle="pill" data-bs-target="#quiz" type="button">
+          <i class="bi bi-question-circle me-2"></i>Technical Quiz
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" id="aptitude-tab" data-bs-toggle="pill" data-bs-target="#aptitude" type="button">
+          <i class="bi bi-lightning me-2"></i>Aptitude
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" id="flashcards-tab" data-bs-toggle="pill" data-bs-target="#flashcards" type="button">
+          <i class="bi bi-collection me-2"></i>Flashcards
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" id="coding-tab" data-bs-toggle="pill" data-bs-target="#coding" type="button">
+          <i class="bi bi-code me-2"></i>Coding
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" id="leaderboard-tab" data-bs-toggle="pill" data-bs-target="#leaderboard" type="button">
+          <i class="bi bi-trophy me-2"></i>Leaderboard
+        </button>
+      </li>
+    </ul>
+
+    <!-- Activity Content -->
+    <div class="tab-content" id="activityTabsContent">
+      <!-- Technical Quiz -->
+      <div class="tab-pane fade show active" id="quiz" role="tabpanel">
+        <div class="card activity-card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h5 class="card-title mb-0"><i class="bi bi-code-square me-2"></i>Technical Quiz</h5>
+                <small class="text-muted">Test your programming knowledge</small>
+              </div>
+              <button id="quizRefresh" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-arrow-repeat"></i>
+              </button>
+            </div>
+
+            <!-- Quiz Selection -->
+            <div id="quizSelection" class="mb-4">
+              <label class="form-label fw-semibold">Select Quiz</label>
+              <select id="quizDropdown" class="form-select mb-3">
+                <option value="">Loading quizzes...</option>
+              </select>
+              <button id="startQuizBtn" class="btn btn-primary w-100">
+                <i class="bi bi-play-fill me-2"></i>Start Quiz
+              </button>
+            </div>
+
+            <!-- Quiz Progress -->
+            <div id="quizContainer" style="display: none;">
+              <div class="mb-3">
+                <div class="d-flex justify-content-between mb-2">
+                  <small><strong id="questionCounter">1/5</strong></small>
+                  <small class="text-muted"><i class="bi bi-clock me-1"></i><span id="quizTimer">0s</span></small>
+                </div>
+                <div class="progress">
+                  <div id="quizProgress" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Question Display -->
+              <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <h6 id="quizQuestion" class="mb-0"></h6>
+                  <span id="difficultyBadge" class="badge difficulty-easy">Easy</span>
+                </div>
+                <small class="text-muted" id="questionTags"></small>
+              </div>
+
+              <!-- Options -->
+              <div id="quizOptions" class="list-group mb-4"></div>
+
+              <!-- Navigation -->
+              <div class="d-flex justify-content-between gap-2">
+                <button id="quizPrev" class="btn btn-outline-secondary" disabled>
+                  <i class="bi bi-chevron-left me-1"></i>Previous
+                </button>
+                <button id="quizNext" class="btn btn-primary" disabled>
+                  Next<i class="bi bi-chevron-right ms-1"></i>
+                </button>
+                <button id="quizSubmit" class="btn btn-success d-none" style="font-weight: bold; padding: 0.75rem 2rem; font-size: 1.1rem;">
+                  <i class="bi bi-check-circle me-2"></i>Submit Quiz
+                </button>
+              </div>
+            </div>
+
+            <!-- Quiz Results -->
+            <div id="quizResults" style="display: none;" class="text-center py-5">
+              <div class="mb-4">
+                <i class="bi bi-trophy text-warning" style="font-size: 3rem;"></i>
+              </div>
+              <h4>Quiz Complete!</h4>
+              <div class="score-display mb-3" id="scoreDisplay">0/0</div>
+              <p class="text-muted mb-4" id="scorePercentage">0%</p>
+              
+              <div class="result-card mb-3">
+                <div id="resultDetails"></div>
+              </div>
+
+              <button id="quizRetry" class="btn btn-primary">
+                <i class="bi bi-arrow-repeat me-1"></i>Try Another Quiz
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aptitude Practice -->
+      <div class="tab-pane fade" id="aptitude" role="tabpanel">
+        <div class="card activity-card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h5 class="card-title mb-0"><i class="bi bi-lightning-fill me-2 text-warning"></i>Aptitude Practice</h5>
+                <small class="text-muted">Logical reasoning & coding challenges</small>
+              </div>
+            </div>
+
+            <!-- Aptitude Problem -->
+            <div id="aptitudeContainer">
+              <div class="apt-problem-card">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                  <div>
+                    <h6 id="aptProblemTitle" class="mb-1">Logic Problem</h6>
+                    <div id="aptProblemTags"></div>
+                  </div>
+                </div>
+
+                <div id="aptProblemContent" class="mb-4"></div>
+
+                <!-- Multiple Choice Options -->
+                <div id="aptOptions" class="list-group mb-3"></div>
+
+                <div id="aptFeedback" class="mt-3"></div>
+
+                <!-- Navigation Buttons -->
+                <div class="d-flex gap-2 mt-4">
+                  <button id="aptNextBtn" class="btn btn-primary flex-grow-1" style="display: none;" onclick="nextAptitudeProblem()">
+                    <i class="bi bi-chevron-right me-1"></i>Next Problem
+                  </button>
+                  <button id="aptSkipBtn" class="btn btn-outline-secondary flex-grow-1" style="display: none;" onclick="skipAptitudeProblem()">
+                    <i class="bi bi-skip-forward me-1"></i>Skip
+                  </button>
+                </div>
+              </div>
+
+              <!-- Problem Progress -->
+              <div class="row mt-4">
+                <div class="col-md-6">
+                  <div class="stat-box">
+                    <div class="number" id="aptSolved">0</div>
+                    <div class="label">Solved</div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="stat-box">
+                    <div class="number" id="aptScore">0</div>
+                    <div class="label">Points</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flashcards -->
+      <div class="tab-pane fade" id="flashcards" role="tabpanel">
+        <div class="card activity-card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h5 class="card-title mb-0"><i class="bi bi-collection-fill me-2"></i>Technical Flashcards</h5>
+                <small class="text-muted">DSA, Web Dev, OOP, and more</small>
+              </div>
+            </div>
+
+            <!-- Flashcard Set Selection -->
+            <div id="flashcardSelection" class="mb-4">
+              <label class="form-label fw-semibold">Choose Topic</label>
+              <div class="row g-2">
+                <div class="col-md-3">
+                  <button class="btn btn-outline-primary w-100 flashcard-set-btn" data-set="dsa">
+                    <i class="bi bi-diagram-3 me-1"></i>DSA
+                  </button>
+                </div>
+                <div class="col-md-3">
+                  <button class="btn btn-outline-primary w-100 flashcard-set-btn" data-set="webdev">
+                    <i class="bi bi-globe me-1"></i>Web Dev
+                  </button>
+                </div>
+                <div class="col-md-3">
+                  <button class="btn btn-outline-primary w-100 flashcard-set-btn" data-set="oop">
+                    <i class="bi bi-boxes me-1"></i>OOP
+                  </button>
+                </div>
+                <div class="col-md-3">
+                  <button class="btn btn-outline-primary w-100 flashcard-set-btn" data-set="systemdesign">
+                    <i class="bi bi-diagram-2 me-1"></i>System Design
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Flashcard Display -->
+            <div id="flashcardDisplay" style="display: none;">
+              <div class="row mb-4">
+                <div class="col-md-8 mx-auto">
+                  <div id="flashcard" class="flashcard">
+                    <div class="flashcard-inner">
+                      <div class="flashcard-front">
+                        <div class="text-center">
+                          <i class="bi bi-lightbulb" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                          <h6 id="flashcardQuestion">Question</h6>
+                          <small style="opacity: 0.8;">Click to reveal</small>
+                        </div>
+                      </div>
+                      <div class="flashcard-back">
+                        <div class="text-center">
+                          <p id="flashcardAnswer" class="mb-0" style="font-size: 1.1rem;"></p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Flashcard Controls -->
+              <div class="text-center mb-4">
+                <span class="badge bg-info" id="cardCounter">1/10</span>
+              </div>
+
+              <div class="d-flex justify-content-center gap-2 mb-3">
+                <button id="prevCard" class="btn btn-outline-primary">
+                  <i class="bi bi-chevron-left"></i>
+                </button>
+                <button id="nextCard" class="btn btn-outline-primary">
+                  <i class="bi bi-chevron-right"></i>
+                </button>
+              </div>
+
+              <div class="d-flex justify-content-center gap-2">
+                <button id="shuffleCards" class="btn btn-outline-secondary">
+                  <i class="bi bi-shuffle me-1"></i>Shuffle
+                </button>
+                <button id="resetCards" class="btn btn-outline-secondary">
+                  <i class="bi bi-arrow-clockwise me-1"></i>Reset
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coding Challenges -->
+      <div class="tab-pane fade" id="coding" role="tabpanel">
+        <div class="card activity-card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h5 class="card-title mb-0"><i class="bi bi-code me-2"></i>Coding Challenges</h5>
+                <small class="text-muted">Solve real programming problems</small>
+              </div>
+            </div>
+
+            <div id="codingContainer">
+              <!-- Challenge Selection -->
+              <div id="codingSelection" class="mb-4">
+                <label class="form-label fw-semibold">Select Challenge</label>
+                <select id="challengeDropdown" class="form-select mb-3">
+                  <option value="">Loading challenges...</option>
+                </select>
+                <button id="startChallengeBtn" class="btn btn-primary w-100">
+                  <i class="bi bi-play-fill me-2"></i>Start Challenge
+                </button>
+              </div>
+
+              <!-- Challenge Display -->
+              <div id="challengeDisplay" style="display: none;">
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h6 id="challengeTitle" class="mb-0"></h6>
+                    <span id="challengeDifficulty" class="badge difficulty-easy">Easy</span>
+                  </div>
+                  <p id="challengeDescription" class="text-muted mb-2"></p>
+                  <div id="challengeTags"></div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Code Editor</label>
+                  <textarea id="codeEditor" class="form-control" rows="10" style="font-family: 'Courier New', monospace; font-size: 0.9rem;"></textarea>
+                </div>
+
+                <div class="d-flex gap-2 mb-3">
+                  <button id="runCodeBtn" class="btn btn-success flex-grow-1">
+                    <i class="bi bi-play-fill me-1"></i>Run Code
+                  </button>
+                  <button id="getHintBtn" class="btn btn-info">
+                    <i class="bi bi-lightbulb me-1"></i>Hint
+                  </button>
+                </div>
+
+                <div id="codeOutput" class="mb-3"></div>
+                <div id="testResults" class="mb-3"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leaderboard -->
+      <div class="tab-pane fade" id="leaderboard" role="tabpanel">
+        <div class="card activity-card">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <div>
+                <h5 class="card-title mb-0"><i class="bi bi-trophy me-2 text-warning"></i>Leaderboard</h5>
+                <small class="text-muted">Top performers this week</small>
+              </div>
+              <button id="refreshLeaderboard" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-arrow-repeat"></i>
+              </button>
+            </div>
+
+            <div id="leaderboardContainer" class="table-responsive">
+              <table class="table table-hover">
+                <thead class="table-light">
+                  <tr>
+                    <th style="width: 10%">#</th>
+                    <th style="width: 40%">User</th>
+                    <th style="width: 20%">Points</th>
+                    <th style="width: 15%">Quizzes</th>
+                    <th style="width: 15%">Coding</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboardBody">
+                  <tr><td colspan="5" class="text-center text-muted py-4">Loading leaderboard...</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div id="userStatsCard" class="mt-4 p-3 bg-light rounded">
+              <h6 class="mb-3">Your Stats</h6>
+              <div class="row g-3">
+                <div class="col-md-3">
+                  <small class="text-muted">Quiz Attempts</small>
+                  <div class="h6" id="userQuizAttempts">0</div>
+                </div>
+                <div class="col-md-3">
+                  <small class="text-muted">Quiz Passed</small>
+                  <div class="h6" id="userQuizPassed">0</div>
+                </div>
+                <div class="col-md-3">
+                  <small class="text-muted">Coding Solved</small>
+                  <div class="h6" id="userCodingSolved">0</div>
+                </div>
+                <div class="col-md-3">
+                  <small class="text-muted">Total Points</small>
+                  <div class="h6 text-primary" id="userTotalPoints">0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const API_BASE = 'http://localhost:5000';
+
+    // ======================== QUIZ SECTION ========================
+    // Get or create user_id
+    let USER_ID = localStorage.getItem('nova_user_id') || `user_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    if (!localStorage.getItem('nova_user_id')) {
+      localStorage.setItem('nova_user_id', USER_ID);
+    }
+
+    let quizState = {
+      quizzes: [],
+      currentQuiz: null,
+      questions: [],
+      currentQuestionIndex: 0,
+      answers: {},
+      startTime: null,
+      selectedQuizId: null,
+      userId: USER_ID
+    };
+
+    // ======================== CODING CHALLENGES SECTION ========================
+    let codingState = {
+      challenges: [],
+      currentChallenge: null,
+      selectedChallengeId: null
+    };
+
+    async function loadCodingChallenges() {
+      try {
+        const res = await fetch(`${API_BASE}/api/coding-challenges`);
+        const data = await res.json();
+        if (data.success && Array.isArray(data.challenges)) {
+          codingState.challenges = data.challenges;
+          populateChallengeDropdown(data.challenges);
+        }
+      } catch (err) {
+        console.warn('Failed to load challenges:', err);
+      }
+    }
+
+    function populateChallengeDropdown(challenges) {
+      const dropdown = document.getElementById('challengeDropdown');
+      dropdown.innerHTML = challenges.map(c => 
+        `<option value="${c.id}">${c.title} (${c.difficulty})</option>`
+      ).join('');
+    }
+
+    async function startCodingChallenge() {
+      const challengeId = document.getElementById('challengeDropdown').value;
+      if (!challengeId) {
+        alert('Please select a challenge');
+        return;
+      }
+
+      const challenge = codingState.challenges.find(c => c.id === parseInt(challengeId));
+      if (!challenge) return;
+
+      codingState.currentChallenge = challenge;
+      codingState.selectedChallengeId = parseInt(challengeId);
+
+      document.getElementById('challengeTitle').textContent = challenge.title;
+      document.getElementById('challengeDescription').textContent = challenge.description;
+      document.getElementById('challengeDifficulty').textContent = challenge.difficulty;
+      document.getElementById('challengeDifficulty').className = `badge difficulty-${challenge.difficulty}`;
+      document.getElementById('challengeTags').innerHTML = challenge.tags.map(t => 
+        `<span class="subject-tag">${t}</span>`
+      ).join('');
+      document.getElementById('codeEditor').value = challenge.template;
+      document.getElementById('testResults').innerHTML = '';
+      document.getElementById('codeOutput').innerHTML = '';
+
+      document.getElementById('codingSelection').style.display = 'none';
+      document.getElementById('challengeDisplay').style.display = 'block';
+    }
+
+    async function runCode() {
+      const code = document.getElementById('codeEditor').value;
+      if (!code.trim()) {
+        alert('Please write some code first');
+        return;
+      }
+
+      const runBtn = document.getElementById('runCodeBtn');
+      runBtn.disabled = true;
+      runBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Testing...';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/coding-challenges/${codingState.selectedChallengeId}/execute`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code, language: 'python' })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          displayTestResults(data.passed, data.results);
+          if (data.passed) {
+            updateUserStats({ coding_solved: 1, total_points: 50 });
+          }
+        } else {
+          document.getElementById('testResults').innerHTML = `<div class="alert alert-danger">Execution Error: ${data.error}</div>`;
+        }
+      } catch (err) {
+        document.getElementById('testResults').innerHTML = `<div class="alert alert-danger">Error: ${err.message}</div>`;
+      } finally {
+        runBtn.disabled = false;
+        runBtn.innerHTML = '<i class="bi bi-play-fill me-1"></i>Run Code';
+      }
+    }
+
+    function displayTestResults(allPassed, results) {
+      let html = `<div class="alert ${allPassed ? 'alert-success' : 'alert-warning'}">
+        <strong>${allPassed ? '✓ All tests passed!' : '✗ Some tests failed'}</strong>
+      </div>`;
+      
+      html += '<div class="mb-3"><strong>Test Results:</strong></div>';
+      results.forEach((r, i) => {
+        const icon = r.passed ? '<i class="bi bi-check-circle text-success"></i>' : '<i class="bi bi-x-circle text-danger"></i>';
+        html += `
+          <div class="p-2 mb-2 border rounded ${r.passed ? 'border-success' : 'border-danger'}">
+            <small>${icon} Test ${i + 1}: Input=${JSON.stringify(r.input)} → Expected=${JSON.stringify(r.expected)} ${r.error ? '(Error: ' + r.error + ')' : ''}</small>
+          </div>
+        `;
+      });
+
+      document.getElementById('testResults').innerHTML = html;
+    }
+
+    async function getHint() {
+      if (!codingState.selectedChallengeId) return;
+      
+      const hintBtn = document.getElementById('getHintBtn');
+      hintBtn.disabled = true;
+      hintBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Thinking...';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/coding-challenges/${codingState.selectedChallengeId}/hint`);
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('codeOutput').innerHTML = `
+            <div class="alert alert-info">
+              <strong>💡 Hint:</strong><br>
+              ${data.hint}
+            </div>
+          `;
+        }
+      } catch (err) {
+        document.getElementById('codeOutput').innerHTML = `<div class="alert alert-danger">Failed to get hint: ${err.message}</div>`;
+      } finally {
+        hintBtn.disabled = false;
+        hintBtn.innerHTML = '<i class="bi bi-lightbulb me-1"></i>Hint';
+      }
+    }
+
+    // ======================== LEADERBOARD SECTION ========================
+    async function loadLeaderboard() {
+      try {
+        const res = await fetch(`${API_BASE}/api/leaderboard?limit=10`);
+        const data = await res.json();
+        if (data.success) {
+          displayLeaderboard(data.leaderboard);
+          // Update current user's total points if found in leaderboard
+          const currentUser = data.leaderboard.find(u => u.user_id === USER_ID);
+          if (currentUser) {
+            document.getElementById('totalPoints').textContent = currentUser.points;
+          }
+        }
+      } catch (err) {
+        console.warn('Failed to load leaderboard:', err);
+      }
+    }
+
+    function displayLeaderboard(leaderboard) {
+      const tbody = document.getElementById('leaderboardBody');
+      if (leaderboard.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">No data yet</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = leaderboard.map(user => `
+        <tr>
+          <td><strong>${user.rank}</strong>${user.rank <= 3 ? (user.rank === 1 ? '🥇' : user.rank === 2 ? '🥈' : '🥉') : ''}</td>
+          <td>${user.user_id}</td>
+          <td><span class="badge bg-primary">${user.points}</span></td>
+          <td>${user.quizzes}</td>
+          <td>${user.coding_solved}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function updateUserStats(updates = {}) {
+      const userId = 'user_' + Math.random().toString(36).substr(2, 9);
+      try {
+        const res = await fetch(`${API_BASE}/api/user-stats?user_id=${userId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(updates)
+        });
+        const data = await res.json();
+        if (data.success && data.stats) {
+          document.getElementById('userQuizAttempts').textContent = data.stats.quiz_attempts || 0;
+          document.getElementById('userQuizPassed').textContent = data.stats.quiz_passed || 0;
+          document.getElementById('userCodingSolved').textContent = data.stats.coding_solved || 0;
+          document.getElementById('userTotalPoints').textContent = data.stats.total_points || 0;
+        }
+      } catch (err) {
+        console.warn('Failed to update stats:', err);
+      }
+    }
+
+    // Load quizzes on page load
+    async function loadAvailableQuizzes() {
+      try {
+        const res = await fetch(`${API_BASE}/api/quizzes`);
+        const data = await res.json();
+        if (data.success && Array.isArray(data.quizzes)) {
+          quizState.quizzes = data.quizzes;
+          populateQuizDropdown(data.quizzes);
+        }
+      } catch (err) {
+        console.warn('Failed to load quizzes:', err);
+      }
+    }
+
+    function populateQuizDropdown(quizzes) {
+      const dropdown = document.getElementById('quizDropdown');
+      dropdown.innerHTML = quizzes.map(q => 
+        `<option value="${q.id}">${q.title} (${q.question_count} questions)</option>`
+      ).join('');
+    }
+
+    async function startQuiz() {
+      const quizId = document.getElementById('quizDropdown').value;
+      if (!quizId) {
+        alert('Please select a quiz');
+        return;
+      }
+
+      quizState.selectedQuizId = parseInt(quizId);
+      quizState.currentQuestionIndex = 0;
+      quizState.answers = {};
+      quizState.startTime = Date.now();
+
+      try {
+        const res = await fetch(`${API_BASE}/api/quizzes/${quizId}/questions`);
+        const data = await res.json();
+        if (data.success && Array.isArray(data.questions)) {
+          quizState.questions = data.questions;
+          quizState.currentQuiz = data.quiz;
+          displayQuestion(0);
+          document.getElementById('quizSelection').style.display = 'none';
+          document.getElementById('quizContainer').style.display = 'block';
+          startQuizTimer();
+        }
+      } catch (err) {
+        alert('Failed to load quiz questions: ' + err.message);
+      }
+    }
+
+    function displayQuestion(index) {
+      if (index < 0 || index >= quizState.questions.length) return;
+
+      const q = quizState.questions[index];
+      document.getElementById('quizQuestion').textContent = q.stem;
+      document.getElementById('difficultyBadge').textContent = q.difficulty || 'Easy';
+      document.getElementById('difficultyBadge').className = `badge difficulty-${(q.difficulty || 'easy').toLowerCase()}`;
+      document.getElementById('questionTags').textContent = (q.tags || 'general');
+      document.getElementById('questionCounter').textContent = `${index + 1}/${quizState.questions.length}`;
+
+      const progress = ((index + 1) / quizState.questions.length) * 100;
+      document.getElementById('quizProgress').style.width = progress + '%';
+
+      // Display options
+      const optionsContainer = document.getElementById('quizOptions');
+      optionsContainer.innerHTML = (q.options || []).map((opt, i) => {
+        const selected = quizState.answers[q.id] === i;
+        return `
+          <button class="list-group-item list-group-item-action ${selected ? 'selected' : ''}" 
+                  onclick="selectQuizOption(${q.id}, ${i}, this)">
+            <span class="badge bg-secondary me-2">${String.fromCharCode(65 + i)}</span>
+            ${opt}
+          </button>
+        `;
+      }).join('');
+
+      // Update navigation buttons
+      document.getElementById('quizPrev').disabled = index === 0;
+      document.getElementById('quizNext').disabled = quizState.answers[q.id] === undefined;
+      document.getElementById('quizNext').style.display = index === quizState.questions.length - 1 ? 'none' : 'block';
+      document.getElementById('quizSubmit').style.display = index === quizState.questions.length - 1 ? 'block' : 'none';
+
+      quizState.currentQuestionIndex = index;
+    }
+
+    function selectQuizOption(questionId, optionIndex, element) {
+      quizState.answers[questionId] = optionIndex;
+      
+      // Find the question to check if answer is correct
+      const question = quizState.questions.find(q => q.id === questionId);
+      if (!question) return;
+
+      const isCorrect = optionIndex === question.answer_index;
+      
+      // Update UI - highlight all options
+      const allOptions = document.querySelectorAll('#quizOptions .list-group-item');
+      allOptions.forEach((el, i) => {
+        el.classList.remove('selected', 'correct', 'incorrect');
+        if (i === optionIndex) {
+          el.classList.add(isCorrect ? 'correct' : 'incorrect');
+        }
+      });
+
+      // Show immediate feedback
+      const feedbackDiv = document.getElementById('quizFeedback') || createFeedbackDiv();
+      if (isCorrect) {
+        feedbackDiv.innerHTML = `
+          <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill"></i> <strong>Correct!</strong> ${question.explanation}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        `;
+      } else {
+        feedbackDiv.innerHTML = `
+          <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-x-circle-fill"></i> <strong>Incorrect!</strong> ${question.explanation}
+            <small><strong>Hint:</strong> Review the correct concept.</small>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        `;
+      }
+
+      document.getElementById('quizNext').disabled = false;
+    }
+
+    function createFeedbackDiv() {
+      const div = document.createElement('div');
+      div.id = 'quizFeedback';
+      div.className = 'mb-3';
+      const container = document.getElementById('quizOptions').parentElement;
+      container.insertBefore(div, document.getElementById('quizOptions'));
+      return div;
+    }
+
+    function startQuizTimer() {
+      let seconds = 0;
+      setInterval(() => {
+        seconds++;
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        document.getElementById('quizTimer').textContent = `${mins}:${String(secs).padStart(2, '0')}`;
+      }, 1000);
+    }
+
+    async function submitQuiz() {
+      const answers = quizState.questions.map(q => ({
+        question_id: q.id,
+        selected_index: quizState.answers[q.id] !== undefined ? quizState.answers[q.id] : -1
+      }));
+
+      try {
+        const res = await fetch(`${API_BASE}/api/quizzes/${quizState.selectedQuizId}/submit`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ answers, user_id: USER_ID })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          displayQuizResults(data.score, data.total, data.details, data.percentage, data.user_stats);
+        }
+      } catch (err) {
+        alert('Failed to submit quiz: ' + err.message);
+      }
+    }
+
+    function displayQuizResults(score, total, details, percentage, userStats) {
+      document.getElementById('quizContainer').style.display = 'none';
+      document.getElementById('quizResults').style.display = 'block';
+
+      const pct = percentage || Math.round((score / total) * 100);
+      
+      // Enhanced score display with "out of" format
+      const scoreContainer = document.getElementById('scoreDisplay');
+      scoreContainer.innerHTML = `
+        <div class="text-center mb-3">
+          <h2 class="display-3 text-primary"><strong>${score}</strong></h2>
+          <h4 class="text-muted">OUT OF <strong>${total}</strong></h4>
+          <div class="progress mt-3" style="height: 20px;">
+            <div class="progress-bar ${pct >= 70 ? 'bg-success' : pct >= 50 ? 'bg-warning' : 'bg-danger'}" 
+                 role="progressbar" style="width: ${pct}%" 
+                 aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+              <strong>${pct}%</strong>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      document.getElementById('scorePercentage').innerHTML = `
+        <h5 class="mb-0">
+          <span class="badge ${pct >= 90 ? 'bg-success' : pct >= 70 ? 'bg-info' : pct >= 50 ? 'bg-warning' : 'bg-danger'} p-2">
+            ${getScoreMessage(pct)}
+          </span>
+        </h5>
+      `;
+
+      // Display points earned
+      const pointsEarned = score * 10;
+      const pointsMessage = `
+        <div class="alert alert-success mt-3" role="alert">
+          <h5 class="alert-heading">🎯 Points Earned</h5>
+          <hr>
+          <p class="mb-0"><strong>+${pointsEarned} Points</strong></p>
+          <small>(${score} correct answers × 10 points each)</small>
+        </div>
+      `;
+      
+      let detailsHtml = `
+        <div class="mt-4">
+          <h6 class="mb-3"><i class="bi bi-clipboard-check"></i> Answer Review:</h6>
+      `;
+      
+      details.forEach((d, i) => {
+        const icon = d.correct ? '<i class="bi bi-check-circle text-success me-2"></i>' : '<i class="bi bi-x-circle text-danger me-2"></i>';
+        const resultClass = d.correct ? 'border-success bg-success bg-opacity-10' : 'border-danger bg-danger bg-opacity-10';
+        detailsHtml += `
+          <div class="mb-2 p-3 border border-2 ${resultClass} rounded">
+            <div class="d-flex align-items-center mb-2">
+              ${icon}
+              <strong>Question ${i + 1}</strong>
+              <span class="ms-2 badge ${d.correct ? 'bg-success' : 'bg-danger'}">
+                ${d.correct ? 'Correct ✓' : 'Incorrect ✗'}
+              </span>
+            </div>
+            <div class="alert alert-info mb-0" role="alert">
+              <small><strong>💡 Explanation:</strong> ${d.explanation}</small>
+            </div>
+          </div>
+        `;
+      });
+      detailsHtml += '</div>';
+      
+      document.getElementById('resultDetails').innerHTML = pointsMessage + detailsHtml;
+
+      // Update stats from server response
+      if (userStats) {
+        document.getElementById('totalAttempts').textContent = userStats.quiz_attempts;
+        document.getElementById('bestScore').textContent = userStats.avg_score + '%';
+        document.getElementById('totalPoints').textContent = userStats.total_points;
+      } else {
+        document.getElementById('totalAttempts').textContent = parseInt(document.getElementById('totalAttempts').textContent) + 1;
+        const currentBest = parseInt(document.getElementById('bestScore').textContent);
+        if (pct > currentBest) document.getElementById('bestScore').textContent = pct + '%';
+        const currentPoints = parseInt(document.getElementById('totalPoints').textContent) || 0;
+        document.getElementById('totalPoints').textContent = currentPoints + pointsEarned;
+      }
+
+      // Auto-update leaderboard after a short delay
+      setTimeout(() => {
+        loadLeaderboard();
+      }, 500);
+    }
+
+    function getScoreMessage(percentage) {
+      if (percentage >= 90) return 'Excellent!';
+      if (percentage >= 70) return 'Good Job!';
+      if (percentage >= 50) return 'Not Bad';
+      return 'Keep Practicing';
+    }
+
+    // ======================== APTITUDE SECTION ========================
+    const aptitudeProblems = [
+      { 
+        title: 'Logical Sequence', 
+        problem: 'Find the next number: 2, 6, 12, 20, ?', 
+        answer: '30',
+        options: ['24', '28', '30', '32'],
+        explanation: 'Pattern: 2, 6, 12, 20... differences are 4, 6, 8... next difference is 10, so 20 + 10 = 30',
+        tags: 'logic' 
+      },
+      { 
+        title: 'Code Output', 
+        problem: 'What does this Python code print?\nprint(2 ** 3 + 1)', 
+        answer: '9',
+        options: ['7', '8', '9', '17'],
+        explanation: '2**3 = 8, then 8 + 1 = 9. Exponentiation happens before addition (order of operations).',
+        tags: 'python' 
+      },
+      { 
+        title: 'Algorithm Complexity', 
+        problem: 'Binary search time complexity?', 
+        answer: 'O(log n)',
+        options: ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)'],
+        explanation: 'Binary search divides the search space in half each time, resulting in logarithmic time complexity.',
+        tags: 'dsa' 
+      },
+      { 
+        title: 'SQL Query Result', 
+        problem: 'SELECT COUNT(*) FROM table WHERE age > 25; returns?', 
+        answer: 'Number of rows',
+        options: ['Age value', 'Table name', 'Number of rows', 'Query syntax error'],
+        explanation: 'COUNT(*) counts the number of rows that match the WHERE condition (age > 25).',
+        tags: 'sql' 
+      },
+      { 
+        title: 'Bit Manipulation', 
+        problem: 'What is 5 XOR 3? (5 = 101, 3 = 011 in binary)', 
+        answer: '6',
+        options: ['2', '4', '6', '8'],
+        explanation: '5 XOR 3: 101 XOR 011 = 110 (binary) = 6 (decimal). XOR returns 1 where bits differ.',
+        tags: 'binary' 
+      },
+      { 
+        title: 'String Manipulation', 
+        problem: 'What does "hello".upper() return in Python?', 
+        answer: 'HELLO',
+        options: ['Hello', 'HELLO', 'hello', 'HeLLo'],
+        explanation: 'The upper() method converts all lowercase characters to uppercase.',
+        tags: 'python' 
+      },
+      { 
+        title: 'Array Problem', 
+        problem: 'In array [3, 1, 4, 1, 5], what is the maximum element?', 
+        answer: '5',
+        options: ['3', '1', '4', '5'],
+        explanation: 'The maximum element in the array is 5. Use max() function in Python.',
+        tags: 'dsa' 
+      },
+      { 
+        title: 'Database Normalization', 
+        problem: 'What is the primary key in a table?', 
+        answer: 'Unique identifier for each row',
+        options: ['First column', 'Unique identifier for each row', 'Foreign key', 'Column with numbers'],
+        explanation: 'Primary key uniquely identifies each row. It cannot be NULL and must be unique for all rows.',
+        tags: 'sql' 
+      },
+      { 
+        title: 'Logic Problem', 
+        problem: 'If all birds have wings and a penguin is a bird, then?', 
+        answer: 'Penguin has wings',
+        options: ['Penguin can fly', 'Penguin has wings', 'Wings are black', 'Penguins are fish'],
+        explanation: 'By logical deduction: All birds → have wings, Penguin → is a bird, Therefore → Penguin has wings.',
+        tags: 'logic' 
+      },
+      { 
+        title: 'Mathematical Reasoning', 
+        problem: 'What is the sum of integers from 1 to 10?', 
+        answer: '55',
+        options: ['45', '50', '55', '60'],
+        explanation: 'Sum = n(n+1)/2 = 10(11)/2 = 55. Or: 1+2+3+4+5+6+7+8+9+10 = 55',
+        tags: 'math' 
+      }
+    ];
+
+    let aptitudeState = {
+      currentIndex: 0,
+      solved: 0,
+      points: 0,
+      timer: null
+    };
+
+    function displayAptitudeProblem() {
+      if (aptitudeState.currentIndex >= aptitudeProblems.length) {
+        document.getElementById('aptitudeContainer').innerHTML = `
+          <div class="text-center py-5">
+            <i class="bi bi-star-fill text-warning" style="font-size: 3rem;"></i>
+            <h4 class="mt-3">All Problems Completed!</h4>
+            <p class="text-muted mb-3">Problems Solved: <strong>${aptitudeState.solved}/${aptitudeProblems.length}</strong></p>
+            <p class="text-muted">Total Points: <strong>${aptitudeState.points}</strong></p>
+            <button class="btn btn-primary" onclick="resetAptitude()">Start Over</button>
+          </div>
+        `;
+        return;
+      }
+
+      const p = aptitudeProblems[aptitudeState.currentIndex];
+      document.getElementById('aptProblemTitle').textContent = `${p.title} (${aptitudeState.currentIndex + 1}/${aptitudeProblems.length})`;
+      document.getElementById('aptProblemTags').innerHTML = `<span class="subject-tag">${p.tags}</span>`;
+      document.getElementById('aptProblemContent').innerHTML = `<div class="coding-challenge">${p.problem}</div>`;
+      
+      // Display options as multiple choice
+      const optionsHtml = p.options.map((opt, i) => `
+        <button class="list-group-item list-group-item-action apt-option" 
+                onclick="selectAptitudeOption('${opt}', '${p.answer}', '${p.explanation}', this)">
+          <span class="badge bg-secondary me-2">${String.fromCharCode(65 + i)}</span>
+          ${opt}
+        </button>
+      `).join('');
+      
+      document.getElementById('aptOptions').innerHTML = optionsHtml;
+      document.getElementById('aptFeedback').innerHTML = '';
+      document.getElementById('aptSolved').textContent = aptitudeState.solved;
+      document.getElementById('aptScore').textContent = aptitudeState.points;
+    }
+
+    function selectAptitudeOption(selected, correct, explanation, element) {
+      const isCorrect = selected === correct;
+      
+      // Disable all options
+      document.querySelectorAll('.apt-option').forEach(el => {
+        el.style.pointerEvents = 'none';
+        el.classList.remove('selected');
+      });
+      
+      // Highlight selected option
+      if (isCorrect) {
+        element.classList.add('correct');
+        element.style.backgroundColor = '#d4edda';
+        element.style.borderLeftColor = '#28a745';
+        element.style.borderLeftWidth = '4px';
+        
+        aptitudeState.solved++;
+        aptitudeState.points += 10;
+        
+        document.getElementById('aptFeedback').innerHTML = `
+          <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+            <i class="bi bi-check-circle-fill"></i> <strong>Correct!</strong>
+            <hr>
+            <small>${explanation}</small>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        `;
+      } else {
+        element.classList.add('incorrect');
+        element.style.backgroundColor = '#f8d7da';
+        element.style.borderLeftColor = '#dc3545';
+        element.style.borderLeftWidth = '4px';
+        
+        // Highlight the correct option
+        document.querySelectorAll('.apt-option').forEach(el => {
+          if (el.textContent.trim().includes(correct)) {
+            el.style.backgroundColor = '#d4edda';
+            el.style.borderLeftColor = '#28a745';
+            el.style.borderLeftWidth = '4px';
+          }
+        });
+        
+        document.getElementById('aptFeedback').innerHTML = `
+          <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+            <i class="bi bi-x-circle-fill"></i> <strong>Incorrect!</strong> The correct answer is: <strong>${correct}</strong>
+            <hr>
+            <small>${explanation}</small>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        `;
+      }
+      
+      // Show next/skip buttons
+      setTimeout(() => {
+        document.getElementById('aptNextBtn').style.display = 'inline-block';
+        document.getElementById('aptSkipBtn').style.display = 'inline-block';
+      }, 500);
+    }
+
+    function nextAptitudeProblem() {
+      if (aptitudeState.currentIndex < aptitudeProblems.length - 1) {
+        aptitudeState.currentIndex++;
+        displayAptitudeProblem();
+      } else {
+        // Reached end of aptitude section
+        document.getElementById('aptitudeContent').innerHTML = `
+          <div class="text-center py-5">
+            <h3>🎉 Aptitude Practice Complete!</h3>
+            <p class="fs-5">You solved <strong>${aptitudeState.solved}</strong> out of <strong>${aptitudeProblems.length}</strong> problems</p>
+            <p class="fs-5">Total Points: <strong class="text-warning">${aptitudeState.points}</strong> 🎯</p>
+            <button class="btn btn-primary mt-3" onclick="resetAptitude()">Start Over</button>
+          </div>
+        `;
+      }
+    }
+
+    function skipAptitudeProblem() {
+      if (aptitudeState.currentIndex < aptitudeProblems.length - 1) {
+        aptitudeState.currentIndex++;
+        displayAptitudeProblem();
+      } else {
+        nextAptitudeProblem();
+      }
+    }
+
+    function resetAptitude() {
+      aptitudeState = { currentIndex: 0, solved: 0, points: 0, timer: null };
+      loadAptitude();
+    }
+
+    // ======================== FLASHCARDS SECTION ========================
+    const flashcardSets = {
+      dsa: [
+        { q: 'What is a hash table?', a: 'A data structure that implements an associative array (map) using hash function' },
+        { q: 'Time complexity of quick sort average case?', a: 'O(n log n)' },
+        { q: 'What is a Binary Search Tree?', a: 'A tree where left < parent < right for all nodes' },
+        { q: 'When to use Stack?', a: 'LIFO - function calls, undo/redo, expression evaluation' },
+        { q: 'Graph traversal - DFS vs BFS?', a: 'DFS: depth first (stack), BFS: level by level (queue)' }
+      ],
+      webdev: [
+        { q: 'What is CORS?', a: 'Cross-Origin Resource Sharing - policy for safe cross-origin requests' },
+        { q: 'Event bubbling?', a: 'Event travels from child to parent elements in DOM' },
+        { q: 'REST principles?', a: 'Client-server, stateless, cacheable, uniform interface' },
+        { q: 'Async vs await?', a: 'async declares async function, await pauses execution until promise resolves' },
+        { q: 'CSS Flexbox vs Grid?', a: 'Flexbox: 1D layout, Grid: 2D layout' }
+      ],
+      oop: [
+        { q: 'What is Encapsulation?', a: 'Bundling data and methods, hiding internal details from outside' },
+        { q: 'Inheritance in OOP?', a: 'Derived class inherits properties/methods from base class' },
+        { q: 'Polymorphism?', a: 'One interface, multiple implementations (method overloading/overriding)' },
+        { q: 'Abstract class vs Interface?', a: 'Abstract: partial implementation, Interface: contract only' },
+        { q: 'SOLID principles first letter S?', a: 'Single Responsibility - one class one reason to change' }
+      ],
+      systemdesign: [
+        { q: 'What is scalability?', a: 'System ability to handle increasing load (horizontal/vertical)' },
+        { q: 'Database sharding?', a: 'Partitioning data across multiple databases based on key' },
+        { q: 'Load balancer purpose?', a: 'Distribute incoming traffic across multiple servers' },
+        { q: 'CAP theorem?', a: 'Consistency, Availability, Partition tolerance - choose 2 of 3' },
+        { q: 'What is caching?', a: 'Storing frequently accessed data in fast storage for quick retrieval' }
+      ]
+    };
+
+    let flashcardState = {
+      currentSet: null,
+      cards: [],
+      currentIndex: 0
+    };
+
+    function selectFlashcardSet(setName) {
+      flashcardState.currentSet = setName;
+      flashcardState.cards = [...flashcardSets[setName]];
+      flashcardState.currentIndex = 0;
+      
+      document.getElementById('flashcardSelection').style.display = 'none';
+      document.getElementById('flashcardDisplay').style.display = 'block';
+      
+      displayFlashcard();
+    }
+
+    function displayFlashcard() {
+      const card = flashcardState.cards[flashcardState.currentIndex];
+      document.getElementById('flashcardQuestion').textContent = card.q;
+      document.getElementById('flashcardAnswer').textContent = card.a;
+      document.getElementById('cardCounter').textContent = `${flashcardState.currentIndex + 1}/${flashcardState.cards.length}`;
+      document.getElementById('flashcard').classList.remove('flipped');
+      
+      document.getElementById('prevCard').disabled = flashcardState.currentIndex === 0;
+      document.getElementById('nextCard').disabled = flashcardState.currentIndex === flashcardState.cards.length - 1;
+
+      // Update learned count
+      document.getElementById('cardsLearned').textContent = parseInt(document.getElementById('cardsLearned').textContent) + 1;
+    }
+
+    // ======================== EVENT LISTENERS ========================
+    document.getElementById('startQuizBtn').addEventListener('click', startQuiz);
+    document.getElementById('quizNext').addEventListener('click', () => {
+      displayQuestion(quizState.currentQuestionIndex + 1);
+    });
+    document.getElementById('quizPrev').addEventListener('click', () => {
+      displayQuestion(quizState.currentQuestionIndex - 1);
+    });
+    document.getElementById('quizSubmit').addEventListener('click', submitQuiz);
+    document.getElementById('quizRetry').addEventListener('click', () => {
+      document.getElementById('quizResults').style.display = 'none';
+      document.getElementById('quizSelection').style.display = 'block';
+      loadAvailableQuizzes();
+    });
+
+    document.getElementById('aptNextBtn').addEventListener('click', nextAptitudeProblem);
+    document.getElementById('aptSkipBtn').addEventListener('click', skipAptitudeProblem);
+
+    document.querySelectorAll('.flashcard-set-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectFlashcardSet(btn.dataset.set);
+      });
+    });
+
+    document.getElementById('flashcard').addEventListener('click', function() {
+      this.classList.toggle('flipped');
+    });
+
+    document.getElementById('nextCard').addEventListener('click', () => {
+      if (flashcardState.currentIndex < flashcardState.cards.length - 1) {
+        flashcardState.currentIndex++;
+        displayFlashcard();
+      }
+    });
+
+    document.getElementById('prevCard').addEventListener('click', () => {
+      if (flashcardState.currentIndex > 0) {
+        flashcardState.currentIndex--;
+        displayFlashcard();
+      }
+    });
+
+    document.getElementById('shuffleCards').addEventListener('click', () => {
+      for (let i = flashcardState.cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [flashcardState.cards[i], flashcardState.cards[j]] = [flashcardState.cards[j], flashcardState.cards[i]];
+      }
+      flashcardState.currentIndex = 0;
+      displayFlashcard();
+    });
+
+    document.getElementById('resetCards').addEventListener('click', () => {
+      document.getElementById('flashcardDisplay').style.display = 'none';
+      document.getElementById('flashcardSelection').style.display = 'block';
+      flashcardState = { currentSet: null, cards: [], currentIndex: 0 };
+    });
+
+    // Coding Challenges Event Listeners
+    document.getElementById('startChallengeBtn').addEventListener('click', startCodingChallenge);
+    document.getElementById('runCodeBtn').addEventListener('click', runCode);
+    document.getElementById('getHintBtn').addEventListener('click', getHint);
+
+    // Leaderboard Event Listeners
+    document.getElementById('refreshLeaderboard').addEventListener('click', loadLeaderboard);
+
+    // Challenge selector change
+    const challengeSelect = document.getElementById('challengeSelect');
+    if (challengeSelect) {
+      challengeSelect.addEventListener('change', () => {
+        codingState.selectedChallengeId = parseInt(challengeSelect.value);
+        if (codingState.selectedChallengeId) startCodingChallenge();
+      });
+    }
+
+    // ======================== OFFLINE & SYNC FEATURES ========================
+    // Initialize offline storage and network management
+    let offlineStorageManager;
+    let networkStateManager;
+
+    async function initializeOfflineSupport() {
+      try {
+        offlineStorageManager = new OfflineStorageManager();
+        networkStateManager = new NetworkStateManager();
+
+        // Listen for network state changes
+        networkStateManager.addListener((isOnline) => {
+          if (isOnline) {
+            NotificationManager.hideOfflineNotification();
+            console.log('Back online!');
+          } else {
+            NotificationManager.showOfflineNotification();
+            console.log('You are offline');
+          }
+        });
+
+        // Register service worker
+        if ('serviceWorker' in navigator) {
+          try {
+            await navigator.serviceWorker.register('sw.js');
+            console.log('Service Worker registered');
+          } catch (error) {
+            console.log('Service Worker registration failed:', error);
+          }
+        }
+      } catch (error) {
+        console.error('Failed to initialize offline support:', error);
+      }
+    }
+
+    // Enhanced API caller with offline support
+    async function apiCallWithOfflineSupport(endpoint, options = {}) {
+      try {
+        if (!networkStateManager.isOnline) {
+          // Save for later sync
+          if (options.method === 'POST' && endpoint.includes('/submit')) {
+            await offlineStorageManager.saveQuizAttempt(options.body);
+            console.log('Saved for later sync:', endpoint);
+            return { offline: true, saved: true };
+          }
+        }
+
+        const response = await fetch(endpoint, options);
+        if (!response.ok) {
+          throw new Error(`API error: ${response.status}`);
+        }
+        return await response.json();
+      } catch (error) {
+        console.error('API call error:', error);
+        throw error;
+      }
+    }
+
+    // ======================== ACHIEVEMENTS & NOTIFICATIONS ========================
+    function handleAchievementsUnlocked(achievements) {
+      if (!achievements || achievements.length === 0) return;
+
+      achievements.forEach(ach => {
+        NotificationManager.showAchievementNotification({
+          icon: ach.icon,
+          title: ach.title,
+          description: ach.description,
+          points: ach.points
+        });
+      });
+    }
+
+    // ======================== ENHANCED QUIZ SUBMISSION ========================
+    async function submitQuizEnhanced(quizId) {
+      if (quizState.currentQuestionIndex < quizState.currentQuiz.questions.length - 1) {
+        displayQuestion(quizState.currentQuestionIndex + 1);
+        return;
+      }
+
+      // All questions answered, submit quiz
+      const startTime = Date.now();
+      
+      try {
+        const answers = quizState.currentAnswers.map((selected, idx) => ({
+          question_id: quizState.currentQuiz.questions[idx].id,
+          selected_index: selected
+        }));
+
+        const timeTaken = Math.floor((Date.now() - quizState.startTime) / 1000);
+
+        const response = await apiCallWithOfflineSupport(
+          `http://localhost:5000/api/quizzes/${quizId}/submit-enhanced`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              user_id: USER_ID,
+              answers: answers,
+              time_taken: timeTaken
+            })
+          }
+        );
+
+        if (response.success || response.offline) {
+          // Handle achievements
+          if (response.achievements_unlocked) {
+            handleAchievementsUnlocked(response.achievements_unlocked);
+          }
+
+          // Update dashboard
+          if (response.new_total_points !== undefined) {
+            document.getElementById('totalPoints').textContent = response.new_total_points;
+            localStorage.setItem('nova_total_points', response.new_total_points);
+          }
+
+          // Display results
+          displayQuizResults(response);
+        } else {
+          alert('Error submitting quiz: ' + (response.error || 'Unknown error'));
+        }
+      } catch (error) {
+        console.error('Quiz submission error:', error);
+        alert('Failed to submit quiz. Please try again.');
+      }
+    }
+
+    // Initialize
+    initializeOfflineSupport();
+    loadAvailableQuizzes();
+    displayAptitudeProblem();
+    loadCodingChallenges();
+    loadLeaderboard();
+  </script>
+  <script src="offline-manager.js"></script>
+</body>
+</html>

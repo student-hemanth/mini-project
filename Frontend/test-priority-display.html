@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Priority Display</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body style="padding: 2rem; background: #1a1a2e;">
+    <div style="max-width: 800px; margin: 0 auto; background: white; padding: 2rem; border-radius: 20px;">
+        <h1 style="text-align: center; color: #667eea; margin-bottom: 2rem;">Test Priority Task Display</h1>
+        
+        <div id="test-output"></div>
+        
+        <div style="margin-top: 2rem; padding: 1rem; background: #f0f4ff; border-radius: 10px;">
+            <h3 style="color: #667eea;">Instructions:</h3>
+            <ol style="padding-left: 1.5rem; line-height: 2;">
+                <li>If you see beautiful colored cards below, the CSS is working! ✅</li>
+                <li>If you see plain text with ** symbols, refresh the page (Ctrl+F5)</li>
+                <li>Make sure style.css is in the same folder as this file</li>
+            </ol>
+        </div>
+    </div>
+
+    <script src="chat.js"></script>
+    <script>
+        // Test the formatting function
+        const testMessage = `✨ I've analyzed and prioritized your 5 tasks!
+
+📋 **Recommended Priority Order:**
+
+**1. 🔴 studying**
+_Academic work requires peak mental focus and must be done first for best results._
+
+**2. 🔴 doing homework**
+_Academic tasks require immediate attention and peak mental focus._
+
+**3. 🟠 going to gym**
+_Exercise is important for health but can be done after completing urgent academic work._
+
+**4. 🟢 eat apple**
+_Light snacks are flexible and can be consumed at any convenient time._
+
+**5. 🟢 take a bath**
+_This task can be done at any convenient time._
+
+💡 Tip: Start from the top and work your way down for maximum productivity!`;
+
+        // Create a chat manager instance to test formatting
+        const chatManager = new ChatManager();
+        const formattedHTML = chatManager.formatMessageContent(testMessage);
+        
+        // Display it
+        document.getElementById('test-output').innerHTML = formattedHTML;
+        
+        console.log('Test message:', testMessage);
+        console.log('Formatted HTML:', formattedHTML);
+    </script>
+</body>
+</html>

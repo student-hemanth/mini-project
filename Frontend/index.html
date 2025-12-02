@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA - AI Voice Assistant</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons (optional, for icons like bi-list, bi-x, etc.) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Effects -->
+    <div class="bg-effects">
+        <div class="grid-overlay"></div>
+        <div class="floating-particles"></div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="jarvis-logo">
+                <div class="logo-rings">
+                    <div class="ring ring-1"></div>
+                    <div class="ring ring-2"></div>
+                    <div class="ring ring-3"></div>
+                </div>
+                <div class="logo-center">
+                    <img src="assets/logo.png" alt="" style="height: 40px;">
+                </div>
+            </div>
+            <h1 class="loading-title">NOVA</h1>
+            <p class="loading-subtitle">Initializing AI Systems...</p>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Interface -->    <div id="main-interface" class="main-interface d-none">
+        <!-- Global Navbar -->
+        <header class="zuno-navbar">
+            <div class="container">
+                <div class="navbar-content">
+                    <div class="navbar-left">
+                        <!-- Left-aligned sidebar button and brand -->
+                        <button id="sidebar-open-btn" class="nav-icon-btn nav-icon-btn-left" title="Open Menu" style="padding: 10px; width: 50px;">
+                            <i class="bi bi-list"></i>
+                        </button>
+                        <a href="#" class="brand">
+                            <img src="assets/logo.png" alt="" style="height: 36px;">
+                            <span class="brand-text">NOVA</span>
+                        </a>
+                        
+                    </div>
+                    <div class="navbar-right">
+                        <div class="nav-search">
+                            <i class="bi bi-search"></i>
+                            <input id="nav-search-input" type="text" placeholder="Search...">
+                        </div>
+                        <button id="settings-btn" class="nav-icon-btn" title="Settings">
+                            <i class="bi bi-gear-fill"></i>
+                        </button>
+                        <!-- Calendar Button -->
+                        <button id="calendar-btn" class="nav-icon-btn" title="Calendar">
+                            <i class="bi bi-calendar-event-fill"></i>
+                        </button>
+                        <button id="nav-bell" class="nav-icon-btn" title="Notifications">
+                            <i class="bi bi-bell-fill"></i>
+                            <span class="nav-badge">3</span>
+                        </button>
+                        <div class="nav-profile" id="nav-profile">
+                            <img id="nav-profile-img" src="https://api.dicebear.com/7.x/avataaars/svg?seed=student" alt="User">
+                            <div class="profile-menu" id="profile-menu">
+                                <div class="profile-info" style="padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                    <div style="font-weight: 600; color: var(--primary-blue);" id="profile-menu-name">Guest User</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-secondary);" id="profile-menu-email">guest@nova.ai</div>
+                                </div>
+                                <a href="#" class="profile-item" id="view-profile-btn">My Profile</a>
+                                <a href="#" class="profile-item">Saved Items</a>
+                                <a href="settings-page" class="profile-item">Settings</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Collapsible Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-content">
+                <div class="sidebar-header">
+                    <h2>Explore</h2>
+                </div>
+                <nav class="sidebar-nav">
+                    <div class="nav-category" data-category="career">
+                        <div class="category-header">
+                            <span>Career Guidance & Opportunities</span>
+                            <span class="arrow">▶</span>
+                        </div>
+                        <div class="submenu">
+                            <div class="submenu-item" onclick="sessionStorage.setItem('skipLoading', 'true'); window.location.href='skillquest.html'">SkillQuest</div>
+                            <div class="submenu-item" onclick="sessionStorage.setItem('skipLoading', 'true'); window.location.href='certimap.html'">CertiMap</div>
+                            <div class="submenu-item" onclick="sessionStorage.setItem('skipLoading', 'true'); window.location.href='intergo.html'">InternGo</div>
+                            <div class="submenu-item" onclick="sessionStorage.setItem('skipLoading', 'true'); window.location.href='hackatlas.html'">HackAtlas</div>
+                            <div class="submenu-item" onclick="sessionStorage.setItem('skipLoading', 'true'); window.location.href='cal.html'">Planpulse</div>
+                        </div>
+                    </div>
+                    <div class="nav-category" data-category="communication">
+                        <div class="category-header">
+                            <span>Communication & Collaboration</span>
+                            <span class="arrow">▶</span>
+                        </div>
+                        <div class="submenu">
+                            <div class="submenu-item" onclick="sessionStorage.setItem('skipLoading', 'true'); window.location.href='mailbox.html'">MailBox</div>
+                            <div class="submenu-item" onclick="sessionStorage.setItem('skipLoading', 'true'); window.location.href='priorix.html'">Priorix</div>
+                            <div class="submenu-item" onclick="sessionStorage.setItem('skipLoading', 'true'); window.location.href='growthtrack.html'">GrowthTrack</div>
+                        </div>
+                    </div>
+                    <div class="nav-category" data-category="productivity">
+                        <div class="category-header">
+                            <span>Productivity & Learning</span>
+                            <span class="arrow">▶</span>
+                        </div>
+                        <div class="submenu">
+                            <div class="submenu-item" onclick="sessionStorage.setItem('skipLoading', 'true'); window.location.href='studyzen.html'">StudyZen</div>
+                            <div class="submenu-item" onclick="sessionStorage.setItem('skipLoading', 'true'); window.location.href='talkbuddy.html'">TalkBuddy</div>
+                            <div class="submenu-item" onclick="sessionStorage.setItem('skipLoading', 'true'); window.location.href='slidezen.html'">Slidezen</div>
+                            <div class="submenu-item" onclick="sessionStorage.setItem('skipLoading', 'true'); window.location.href='brainybuddy.html'">BrainyBuddy</div>
+                        </div>
+                    </div>
+                    <div class="nav-category" data-category="care">
+                        <div class="category-header">
+                            <span>CareSphere</span>
+                            <span class="arrow">▶</span>
+                        </div>
+                        <div class="submenu">
+                            <div class="submenu-item" onclick="sessionStorage.setItem('skipLoading', 'true'); window.location.href='caresphere.html'">Health Dashboard</div>
+                            <div class="submenu-item" onclick="sessionStorage.setItem('skipLoading', 'true'); window.location.href='fittrack.html'">FitTrack</div>
+                            <div class="submenu-item" onclick="sessionStorage.setItem('skipLoading', 'true'); window.location.href='medication-tracker.html'">Medication Tracker</div>
+                            <div class="submenu-item" onclick="sessionStorage.setItem('skipLoading', 'true'); window.location.href='appointments.html'">Appointments</div>
+                        </div>
+</div>
+                </nav>
+            </div>
+        </aside>
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Central Hub -->
+        <div class="central-hub">
+            <div class="container">
+                <!-- Status Display -->
+                <div class="status-display">
+                    <h2 id="status-message" class="status-text">Confusion? Gone! 🚀</h2>
+                    <p id="status-subtitle" class="status-subtitle">Type it, say it, or just stare at me—I’ll still help 😎</p>
+                </div>
+
+                <!-- Voice Visualizer -->
+                <div class="voice-visualizer">
+                    <canvas id="visualizer-canvas" class="visualizer-canvas"></canvas>
+                    <div id="pulse-orb" class="pulse-orb">
+                        <div class="orb-core">
+                            <i class="bi bi-mic-fill orb-icon"></i>
+                        </div>
+                        <div class="pulse-ring pulse-ring-1"></div>
+                        <div class="pulse-ring pulse-ring-2"></div>
+                        <div class="pulse-ring pulse-ring-3"></div>
+                    </div>
+                </div>
+
+                <!-- Input Section -->
+                <div class="input-section">
+                    <div class="input-container">
+                        <input 
+                            type="text" 
+                            id="text-input" 
+                            class="text-input" 
+                            placeholder="Type your message..."
+                            autocomplete="off"
+                        >
+                        <button id="send-btn" class="input-action-btn send-btn d-none">
+                            <i class="bi bi-send-fill"></i>
+                        </button>
+                        <button id="chat-btn" class="input-action-btn chat-btn" title="Open Chat">
+                            <i class="bi bi-chat-dots-fill"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chat Page Section (hidden by default) -->
+                <section id="chat-page" class="chat-page d-none">
+                    <div class="chat-header">
+                        <div class="chat-header-content">
+                            <button id="close-chat-page" class="control-btn" title="Close"><i class="bi bi-x-lg"></i></button>
+                            <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                                <span style="font-size:1.1rem; font-weight:600;">Conversation History</span>
+                                <span style="color:var(--text-secondary); font-size:0.95rem;">Chat with NOVA</span>
+                            </div>
+                            <button id="clear-chat-btn-page" class="control-btn" style="align-self:flex-end; margin-top:8px;">
+                                <i class="bi bi-trash3-fill"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chat-messages" id="chat-messages-page"></div>
+                    <div class="chat-input-area">
+                        <div class="chat-input-container">
+                            <input type="text" id="chat-input-page" class="chat-input" placeholder="Type your message...">
+                            <button id="chat-send-btn-page" class="chat-send-btn"><i class="bi bi-chat-fill"></i></button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice Interface -->
+    <div id="voice-interface" class="voice-interface d-none">
+        <div class="voice-overlay">
+            <div class="voice-content">
+                <div class="voice-animation">
+                    <div class="sound-waves">
+                        <div class="wave"></div>
+                        <div class="wave"></div>
+                        <div class="wave"></div>
+                        <div class="wave"></div>
+                        <div class="wave"></div>
+                        <div class="wave"></div>
+                        <div class="wave"></div>
+                    </div>
+                </div>
+                <h2 id="voice-status" class="voice-status">Listening...</h2>
+                <p class="voice-instruction">Speak now, I'm listening</p>
+                <button id="stop-voice-btn" class="stop-voice-btn">
+                    <i class="bi bi-stop-circle-fill"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Interface -->
+    <div id="chat-interface" class="chat-interface d-none">
+        <div class="chat-container">
+            <!-- Chat Header -->
+            <div class="chat-header">
+                <div class="container">
+                    <div class="chat-header-content" >
+                        <div style="display:flex; flex-direction:column; flex:1;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                                <span style="font-size:1.1rem; font-weight:600;"><button id="back-btn" class="control-btn">
+                            <i class="bi bi-arrow-left"></i>
+                        </button></span>
+                                <span style="font-size:1.1rem; font-weight:600;">Clear History</span>
+                            </div>
+                            <button id="clear-chat-btn" class="control-btn" style="align-self:flex-end; margin-top:8px;">
+                                <i class="bi bi-trash3-fill"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div class="chat-messages" id="chat-messages">
+                <div class="welcome-message">
+                    <div class="message-avatar assistant-avatar">
+                        <img src="assets/logo.png" alt="" style="height: 30px;">
+                    </div>
+                    <div class="message-bubble assistant-bubble">
+                        <p>Hello! I'm NOVA, your advanced AI assistant. I can help you with questions, engage in conversations, provide information, and assist with various tasks. What would you like to know or discuss today?</p>
+                        <span class="message-time">Just now</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="chat-input-area">
+                <div class="container">
+                    <div class="chat-input-container">
+                        <input 
+                            type="text" 
+                            id="chat-input" 
+                            class="chat-input" 
+                            placeholder="Type your message..."
+                            autocomplete="off"
+                        >
+                        <button id="chat-send-btn" class="chat-send-btn">
+                            <i class="bi bi-send-fill"></i>
+                        </button>
+                        <button id="chat-mic-btn" class="input-action-btn mic-btn" title="Voice Input">
+                            <i class="bi bi-mic-fill"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification System -->
+    <div id="notification-container" class="notification-container"></div>
+    
+    <!-- Custom Toast Notification -->
+    <div id="toast-notification">
+        <div>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <i class="bi bi-check-circle-fill" id="toast-icon" style="font-size: 1.5rem; color: var(--primary-blue);"></i>
+                <div style="flex: 1;">
+                    <div id="toast-message" style="color: var(--text-primary); font-weight: 500;">Settings saved!</div>
+                </div>
+                <button onclick="hideToast()" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 1.2rem; padding: 0; width: 24px; height: 24px;">&times;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Page -->
+    <section id="settings-page" class="settings-page d-none"
+  style="position:fixed; top:0; left:0; width:100vw; height:100vh; background:var(--background-card); z-index:3000; display:flex; flex-direction:column; justify-content:flex-start; overflow-y:auto;">
+        <div style="width:100%; text-align:center; padding:2rem 0 1rem 0;">
+            <div style="margin-left: 50px;">
+                <a href="#" class="brand">
+                    <img src="assets/logo.png" alt="" style="height: 36px;">
+                    <span class="brand-text">NOVA</span>
+                    <h2 style="font-family:'Orbitron',monospace; font-size:2rem; color:var(--primary-blue); margin-left: 31rem;" >Settings</h2>
+                    <button id="close-settings-page" class="nav-icon-btn settings-btn" style="margin-left: 35rem;"><i class="bi bi-x"></i></button>
+                </a>
+            </div>
+        </div>
+        <div class="container my-4" style="max-width: 600px;">
+        <!-- User Account Settings -->
+        <div class="settings-section mb-4">
+            <h3 class="mb-3">User Account Settings</h3>
+            <form id="profile-form">
+            <div class="mb-3">
+                <label for="profile-name" class="form-label">Name</label>
+                <input type="text" id="profile-name" class="form-control" placeholder="Enter your name">
+            </div>
+            
+            <div class="mb-3">
+                <label for="profile-email" class="form-label">Email</label>
+                <input type="email" id="profile-email" class="form-control" placeholder="Enter your email">
+            </div>
+            
+            <div class="mb-3">
+                <label for="profile-phone" class="form-label">Phone</label>
+                <input type="tel" id="profile-phone" class="form-control" placeholder="Enter your phone number">
+            </div>
+            
+            <div class="mb-3">
+                <label for="profile-avatar" class="form-label">Avatar</label>
+                <input type="file" id="profile-avatar" class="form-control">
+            </div>
+            
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" id="save-profile-btn" class="btn btn-success">Save Profile</button>
+                <button type="button" id="change-password-btn" class="btn btn-primary">Change Password</button>
+                <button type="button" id="reset-password-btn" class="btn btn-warning">Reset Password</button>
+                <button type="button" id="manage-accounts-btn" class="btn btn-info text-white">Manage Connected Accounts</button>
+                <button type="button" id="delete-account-btn" class="btn btn-danger">Delete/Deactivate Account</button>
+            </div>
+            </form>
+        </div>
+
+        <!-- Theme -->
+        <div class="settings-section mb-4">
+            <h3 class="mb-3">Theme</h3>
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="settings-theme-toggle">
+                <label class="form-check-label" for="settings-theme-toggle" id="theme-label">Dark Mode</label>
+            </div>
+        </div>
+
+        <!-- Display & Personalization -->
+        <div class="settings-section mb-4">
+            <h3 class="mb-3">Display & Personalization</h3>
+            <div class="mb-3">
+            <label for="settings-language" class="form-label">Language</label>
+            <select id="settings-language" class="form-select">
+                <option value="en">English</option>
+                <option value="hi">Hindi</option>
+                <option value="ta">Tamil</option>
+            </select>
+            </div>
+            <button type="button" id="save-language-btn" class="btn btn-primary mt-2">Save Language</button>
+        </div>
+        
+        <!-- Save All Settings -->
+        <div class="text-center mt-4">
+            <button type="button" id="save-all-settings-btn" class="btn btn-success btn-lg">Save All Changes</button>
+        </div>
+        </div>
+
+    </section>
+
+    <!-- Profile Page -->
+    <section id="profile-page" class="settings-page d-none"
+  style="position:fixed; top:0; left:0; width:100vw; height:100vh; background:var(--background-card); z-index:3000; display:flex; flex-direction:column; justify-content:flex-start; overflow-y:auto;">
+        <div style="width:100%; text-align:center; padding:2rem 0 1rem 0;">
+            <div style="margin-left: 50px;">
+                <a href="#" class="brand">
+                    <img src="assets/logo.png" alt="" style="height: 36px;">
+                    <span class="brand-text">NOVA</span>
+                    <h2 style="font-family:'Orbitron',monospace; font-size:2rem; color:var(--primary-blue); margin-left: 31rem;" >My Profile</h2>
+                    <button id="close-profile-page" class="nav-icon-btn settings-btn" style="margin-left: 35rem;"><i class="bi bi-x"></i></button>
+                </a>
+            </div>
+        </div>
+        <div class="container my-4" style="max-width: 600px;">
+            <!-- Profile Display -->
+            <div class="settings-section mb-4 text-center">
+                <div class="mb-3">
+                    <img id="profile-display-avatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=student" alt="Profile" style="width: 120px; height: 120px; border-radius: 50%; border: 4px solid var(--primary-blue); box-shadow: var(--shadow-glow);">
+                </div>
+                <h3 id="profile-display-name" style="color: var(--primary-blue); margin-bottom: 0.5rem;">Guest User</h3>
+                <p id="profile-display-email" style="color: var(--text-secondary); margin-bottom: 0.25rem;">guest@nova.ai</p>
+                <p id="profile-display-phone" style="color: var(--text-secondary);">Not provided</p>
+            </div>
+            
+            <!-- Profile Stats -->
+            <div class="settings-section mb-4">
+                <h4 class="mb-3">Account Statistics</h4>
+                <div class="row text-center">
+                    <div class="col-4">
+                        <div style="background: var(--background-glass); padding: 1rem; border-radius: var(--border-radius);">
+                            <h5 style="color: var(--primary-blue); margin: 0;">0</h5>
+                            <small style="color: var(--text-secondary);">Saved Items</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div style="background: var(--background-glass); padding: 1rem; border-radius: var(--border-radius);">
+                            <h5 style="color: var(--primary-blue); margin: 0;">0</h5>
+                            <small style="color: var(--text-secondary);">Conversations</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div style="background: var(--background-glass); padding: 1rem; border-radius: var(--border-radius);">
+                            <h5 style="color: var(--primary-blue); margin: 0;">New</h5>
+                            <small style="color: var(--text-secondary);">Member</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="settings-section mb-4">
+                <h4 class="mb-3">Quick Actions</h4>
+                <div class="d-flex flex-column gap-2">
+                    <button type="button" id="edit-profile-btn" class="btn btn-primary">Edit Profile</button>
+                    <button type="button" class="btn btn-outline-primary">View Activity History</button>
+                    <button type="button" class="btn btn-outline-primary">Export Data</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scripts -->
+    <script src="config.js"></script>
+    <script src="ai-responses.js"></script>
+    <script src="voice-assistant.js"></script>
+    <script src="particle-system.js"></script>
+    <script src="chat.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Sidebar toggle functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarBtn = document.getElementById('sidebar-open-btn');
+            const sidebarIcon = document.getElementById('sidebar-icon');
+            const sidebar = document.getElementById('sidebar');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            
+            sidebarBtn?.addEventListener('click', function() {
+                const isOpen = sidebar?.classList.contains('active');
+                if (isOpen) {
+                    sidebar?.classList.remove('active');
+                    sidebarOverlay?.classList.remove('active');
+                    sidebarIcon?.classList.remove('bi-x');
+                    sidebarIcon?.classList.add('bi-list');
+                } else {
+                    sidebar?.classList.add('active');
+                    sidebarOverlay?.classList.add('active');
+                    sidebarIcon?.classList.remove('bi-list');
+                    sidebarIcon?.classList.add('bi-x');
+                }
+            });
+            
+            sidebarOverlay?.addEventListener('click', function() {
+                sidebar?.classList.remove('active');
+                sidebarOverlay?.classList.remove('active');
+                sidebarIcon?.classList.remove('bi-x');
+                sidebarIcon?.classList.add('bi-list');
+            });
+            
+            // Mic button returns to home page
+            const micBtn = document.getElementById('chat-mic-btn');
+            micBtn?.addEventListener('click', function() {
+                document.getElementById('main-interface')?.classList.remove('d-none');
+                document.getElementById('chat-interface')?.classList.add('d-none');
+            });
+        });
+
+        // Settings and Profile page logic
+        document.addEventListener('DOMContentLoaded', function() {
+            const settingsBtn = document.getElementById('settings-btn');
+            const settingsPage = document.getElementById('settings-page');
+            const profilePage = document.getElementById('profile-page');
+            const navbar = document.querySelector('.zuno-navbar');
+            const closeSettingsBtn = document.getElementById('close-settings-page');
+            const closeProfileBtn = document.getElementById('close-profile-page');
+            const viewProfileBtn = document.getElementById('view-profile-btn');
+            const editProfileBtn = document.getElementById('edit-profile-btn');
+            
+            // Load user data on page load
+            loadUserData();
+            
+            settingsBtn?.addEventListener('click', function() {
+                settingsPage.classList.remove('d-none');
+                navbar.classList.add('d-none');
+            });
+            
+            closeSettingsBtn?.addEventListener('click', function() {
+                settingsPage.classList.add('d-none');
+                navbar.classList.remove('d-none');
+            });
+            
+            viewProfileBtn?.addEventListener('click', function(e) {
+                e.preventDefault();
+                profilePage.classList.remove('d-none');
+                navbar.classList.add('d-none');
+                updateProfileDisplay();
+            });
+            
+            closeProfileBtn?.addEventListener('click', function() {
+                profilePage.classList.add('d-none');
+                navbar.classList.remove('d-none');
+            });
+            
+            editProfileBtn?.addEventListener('click', function() {
+                profilePage.classList.add('d-none');
+                settingsPage.classList.remove('d-none');
+            });
+        });
+    </script>
+    <!-- Theme Toggle -->
+    <script>
+  const themeToggle = document.getElementById("settings-theme-toggle");
+  const themeLabel = document.getElementById("theme-label");
+
+  function setTheme(dark) {
+    if (dark) {
+      document.body.classList.add("theme-dark");
+      document.body.classList.remove("theme-light");
+      themeLabel.textContent = "Light Mode";
+      localStorage.setItem('zunoTheme', 'dark');
+    } else {
+      document.body.classList.add("theme-light");
+      document.body.classList.remove("theme-dark");
+      themeLabel.textContent = "Dark Mode";
+      localStorage.setItem('zunoTheme', 'light');
+    }
+  }
+
+  // Listen to toggle
+  themeToggle.addEventListener("change", () => setTheme(themeToggle.checked));
+
+  // Load saved theme or default to light
+  const savedTheme = localStorage.getItem('zunoTheme');
+  if (savedTheme === 'dark') {
+    themeToggle.checked = true;
+    setTheme(true);
+  } else {
+    themeToggle.checked = false;
+    setTheme(false);
+  }
+  
+  // Skip loading screen if returning from calendar
+  window.addEventListener('DOMContentLoaded', function() {
+    if (sessionStorage.getItem('skipLoading') === 'true') {
+      sessionStorage.removeItem('skipLoading');
+      document.getElementById('loading-screen')?.classList.add('d-none');
+      document.getElementById('main-interface')?.classList.remove('d-none');
+    }
+  });
+
+// User data functions are now in script.js
+
+// Save profile button handlers
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('save-profile-btn')?.addEventListener('click', saveUserData);
+    document.getElementById('save-language-btn')?.addEventListener('click', saveUserData);
+    document.getElementById('save-all-settings-btn')?.addEventListener('click', function() {
+        saveUserData();
+        showNotification('All settings saved successfully!', 'success');
+    });
+    
+    // Calendar button
+    document.getElementById('calendar-btn')?.addEventListener('click', function() {
+        sessionStorage.setItem('skipLoading', 'true');
+        window.location.href = 'cal.html';
+    });
+});
+
+</script>
+
+
+    <!-- Bootstrap JS (with Popper) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

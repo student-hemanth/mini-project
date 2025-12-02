@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZUNO - Sign Up</title>
+  <link rel="stylesheet" href="signup.css">
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Identity Services -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <script>
+    function signUpUser(event) {
+      event.preventDefault();
+      const username = document.getElementById('signup-username').value.trim();
+      const email = document.getElementById('signup-email').value.trim();
+      const password = document.getElementById('signup-password').value;
+      const confirm = document.getElementById('signup-confirm').value;
+
+      if(!username || !email || !password || !confirm){
+        alert('Please fill all fields');
+        return;
+      }
+
+      if(password !== confirm){
+        alert('Passwords do not match');
+        return;
+      }
+
+      // Successful signup → go to main app
+      window.location.href = 'index.html';
+    }
+
+    function goToLogin() {
+      window.location.href = 'login.html';
+    }
+
+    // Google signup callback
+    function handleCredentialResponse(response) {
+      const data = parseJwt(response.credential);
+      alert("Signed up with Google: " + data.name + " (" + data.email + ")");
+      // Redirect to main app after Google signup
+      window.location.href = "index.html";
+    }
+
+    function parseJwt(token) {
+      let base64Url = token.split('.')[1];
+      let base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      let jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join(''));
+      return JSON.parse(jsonPayload);
+    }
+  </script>
+</head>
+<body>
+  <div class="box">
+    <div class="login">
+      <div class="loginBx">
+        <h2>
+          <i class="fa-solid fa-user-plus"></i>
+          Sign Up
+        </h2>
+        <input type="text" placeholder="Username" id="signup-username" required>
+        <input type="email" placeholder="Email" id="signup-email" required>
+        <input type="password" placeholder="Password" id="signup-password" required>
+        <input type="password" placeholder="Confirm Password" id="signup-confirm" required>
+        <input type="submit" value="Sign Up" onclick="signUpUser(event)">
+
+        <!-- Google Sign Up Button -->
+        <div id="g_id_onload"
+             data-client_id="197424616237-01t24ql0bd4qdm46aqabgp1qhgoos4i9.apps.googleusercontent.com"
+             data-context="signup"
+             data-ux_mode="popup"
+             data-callback="handleCredentialResponse">
+        </div>
+        <div class="g_id_signin"
+             data-type="standard"
+             data-shape="rectangular"
+             data-theme="outline"
+             data-text="continue_with"
+             data-size="large"
+             data-logo_alignment="left">
+        </div>
+
+        <div class="group">
+          <a href="#" onclick="goToLogin()">Already have an account? Login</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

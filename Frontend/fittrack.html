@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - Steps & Calories Tracker</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary-blue: #3a86ff;
+            --secondary-purple: #8338ec;
+            --accent-pink: #ff006e;
+            --dark-bg: #121212;
+            --card-bg: #1e1e1e;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --danger: #e84393;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background-color: rgba(30, 30, 30, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem 0;
+        }
+        
+        .brand {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        .brand img {
+            height: 36px;
+            margin-right: 10px;
+        }
+        
+        .back-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .back-btn:hover {
+            color: var(--primary-blue);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .dashboard {
+            padding: 2rem 0;
+        }
+        
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background-color: rgba(58, 134, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, rgba(58, 134, 255, 0.1), rgba(131, 56, 236, 0.1));
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+            color: var(--primary-blue);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .input-section {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .input-group {
+            flex: 1;
+        }
+        
+        .form-control {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+        }
+        
+        .form-control:focus {
+            background-color: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary-blue);
+            color: var(--text-primary);
+            box-shadow: 0 0 0 0.25rem rgba(58, 134, 255, 0.25);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-blue);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2a75e6;
+            transform: translateY(-2px);
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin-bottom: 2rem;
+        }
+        
+        .history-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .history-date {
+            font-weight: 600;
+        }
+        
+        .history-stats {
+            display: flex;
+            gap: 1.5rem;
+        }
+        
+        .history-steps {
+            color: var(--success);
+        }
+        
+        .history-calories {
+            color: var(--warning);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .goal-progress {
+            margin-top: 1rem;
+        }
+        
+        .progress {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            height: 10px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .progress-bar {
+            background-color: var(--success);
+            border-radius: 10px;
+        }
+        
+        .goal-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Cloud Sync Styles */
+        .cloud-sync-section {
+            background: linear-gradient(135deg, rgba(0, 184, 148, 0.1), rgba(58, 134, 255, 0.1));
+            border: 2px solid rgba(0, 184, 148, 0.3);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .sync-status {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            display: inline-block;
+        }
+
+        .status-connected {
+            background-color: var(--success);
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        .status-disconnected {
+            background-color: var(--text-secondary);
+            color: var(--dark-bg);
+        }
+
+        .status-syncing {
+            background-color: var(--primary-blue);
+            color: white;
+            animation: pulse 1s infinite;
+        }
+
+        .step-counter {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--primary-blue);
+            margin: 1rem 0;
+            text-shadow: 0 0 20px rgba(58, 134, 255, 0.5);
+        }
+
+        .sync-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-sync {
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            transition: all 0.3s;
+            min-width: 160px;
+        }
+
+        .btn-connect {
+            background: linear-gradient(135deg, var(--success), #00a085);
+            color: white;
+        }
+
+        .btn-sync-now {
+            background: linear-gradient(135deg, var(--primary-blue), #2a75e6);
+            color: white;
+        }
+
+        .btn-disconnect {
+            background: linear-gradient(135deg, var(--danger), #d63031);
+            color: white;
+        }
+
+        .btn-simulate {
+            background: linear-gradient(135deg, var(--warning), #e17055);
+            color: var(--dark-bg);
+        }
+
+        .btn-sync:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .btn-sync:disabled {
+            opacity: 0.6;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .service-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .service-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .service-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary-blue);
+            transform: translateY(-2px);
+        }
+
+        .service-card.active {
+            background: rgba(58, 134, 255, 0.15);
+            border-color: var(--primary-blue);
+        }
+
+        .service-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .service-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .service-status {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .connected {
+            color: var(--success);
+        }
+
+        .sync-info {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .last-sync {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .manual-input-section {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .sync-progress {
+            margin: 1rem 0;
+        }
+
+        .device-list {
+            margin: 1rem 0;
+        }
+
+        .device-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+
+        .device-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .device-steps {
+            color: var(--success);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <button class="back-btn me-3" onclick="goBack()">
+                        <i class="bi bi-arrow-left"></i>
+                    </button>
+                    <a href="#" class="brand">
+                        <img src="assets/logo.png" alt="ZUNO Logo">
+                        <span>FitTrack</span>
+                    </a>
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="me-3">Steps & Calories Tracker</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard -->
+    <div class="dashboard">
+        <div class="container">
+            <!-- Stats Overview -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Today's Steps</div>
+                    <div class="stat-value" id="today-steps">0</div>
+                    <div class="goal-progress">
+                        <div class="progress">
+                            <div class="progress-bar" id="steps-progress-bar" role="progressbar" style="width: 0%"></div>
+                        </div>
+                        <div class="goal-text">
+                            <span>Goal: 10,000 steps</span>
+                            <span id="steps-progress-text">0%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Calories Burned</div>
+                    <div class="stat-value" id="today-calories">0</div>
+                    <div class="goal-progress">
+                        <div class="progress">
+                            <div class="progress-bar" id="calories-progress-bar" role="progressbar" style="width: 0%"></div>
+                        </div>
+                        <div class="goal-text">
+                            <span>Goal: 500 calories</span>
+                            <span id="calories-progress-text">0%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Active Days</div>
+                    <div class="stat-value" id="active-days">0</div>
+                    <div class="stat-label">This Week</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Avg. Steps</div>
+                    <div class="stat-value" id="avg-steps">0</div>
+                    <div class="stat-label">Last 7 Days</div>
+                </div>
+            </div>
+
+            <!-- Cloud Sync & Wearable Integration -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="bi bi-cloud-arrow-down me-2"></i>Cloud Sync & Wearable Integration</h3>
+                </div>
+                <div class="card-body">
+                    <div class="cloud-sync-section">
+                        <div id="sync-status" class="sync-status status-disconnected">
+                            <i class="bi bi-cloud-slash me-2"></i>Disconnected
+                        </div>
+                        <div class="step-counter" id="synced-step-count">0</div>
+                        <div class="stat-label">STEPS SYNCED FROM CLOUD</div>
+                        
+                        <!-- Service Selection -->
+                        <div class="service-cards">
+                            <div class="service-card" data-service="google-fit">
+                                <div class="service-icon">
+                                    <i class="bi bi-google"></i>
+                                </div>
+                                <div class="service-name">Google Fit</div>
+                                <div class="service-status" id="google-fit-status">Not Connected</div>
+                            </div>
+                            <div class="service-card" data-service="apple-health">
+                                <div class="service-icon">
+                                    <i class="bi bi-apple"></i>
+                                </div>
+                                <div class="service-name">Apple Health</div>
+                                <div class="service-status" id="apple-health-status">Not Connected</div>
+                            </div>
+                            <div class="service-card" data-service="samsung-health">
+                                <div class="service-icon">
+                                    <i class="bi bi-smartwatch"></i>
+                                </div>
+                                <div class="service-name">Samsung Health</div>
+                                <div class="service-status" id="samsung-health-status">Not Connected</div>
+                            </div>
+                            <div class="service-card" data-service="fitbit">
+                                <div class="service-icon">
+                                    <i class="bi bi-heart-pulse"></i>
+                                </div>
+                                <div class="service-name">Fitbit</div>
+                                <div class="service-status" id="fitbit-status">Not Connected</div>
+                            </div>
+                        </div>
+
+                        <div class="sync-controls">
+                            <button id="connect-service" class="btn-sync btn-connect">
+                                <i class="bi bi-plug me-2"></i>Connect Service
+                            </button>
+                            <button id="sync-now" class="btn-sync btn-sync-now" disabled>
+                                <i class="bi bi-arrow-repeat me-2"></i>Sync Now
+                            </button>
+                            <button id="disconnect-service" class="btn-sync btn-disconnect" disabled>
+                                <i class="bi bi-plug-fill me-2"></i>Disconnect
+                            </button>
+                            <button id="simulate-cloud-sync" class="btn-sync btn-simulate">
+                                <i class="bi bi-magic me-2"></i>Simulate Sync
+                            </button>
+                        </div>
+
+                        <!-- Sync Progress -->
+                        <div class="sync-progress" id="sync-progress" style="display: none;">
+                            <div class="progress">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                     role="progressbar" style="width: 0%" id="sync-progress-bar">
+                                </div>
+                            </div>
+                            <div class="text-center mt-2" id="sync-message">Connecting to service...</div>
+                        </div>
+
+                        <!-- Connected Devices -->
+                        <div class="device-list" id="device-list" style="display: none;">
+                            <h6><i class="bi bi-smartwatch me-2"></i>Connected Devices</h6>
+                            <div class="device-item">
+                                <div class="device-info">
+                                    <i class="bi bi-phone"></i>
+                                    <span>Google Pixel 6</span>
+                                </div>
+                                <div class="device-steps">8,542 steps</div>
+                            </div>
+                            <div class="device-item">
+                                <div class="device-info">
+                                    <i class="bi bi-smartwatch"></i>
+                                    <span>Fitbit Charge 5</span>
+                                </div>
+                                <div class="device-steps">7,891 steps</div>
+                            </div>
+                        </div>
+
+                        <div class="sync-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <div id="sync-info-message">
+                                <strong>Connect your fitness services:</strong> Sync steps automatically from your phone or wearable devices. No motion sensors required!
+                            </div>
+                            <div class="last-sync" id="last-sync-time">
+                                Last sync: Never
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manual Input Fallback -->
+                    <div class="manual-input-section">
+                        <h5><i class="bi bi-keyboard me-2"></i>Manual Entry</h5>
+                        <div class="input-section">
+                            <div class="input-group">
+                                <label for="steps-input" class="form-label">Steps</label>
+                                <input type="number" id="steps-input" class="form-control" placeholder="Enter steps count" value="0">
+                            </div>
+                            <div class="input-group">
+                                <label for="weight-input" class="form-label">Weight (kg)</label>
+                                <input type="number" id="weight-input" class="form-control" placeholder="Enter your weight" value="70">
+                            </div>
+                            <div class="input-group d-flex align-items-end">
+                                <button id="add-activity-btn" class="btn btn-primary w-100">
+                                    <i class="bi bi-plus-circle me-2"></i> Add Activity
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Activity Trends</h3>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="activity-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity History -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Activity History</h3>
+                </div>
+                <div class="card-body">
+                    <div class="history-list" id="activity-history">
+                        <div class="empty-state">
+                            <i class="bi bi-activity"></i>
+                            <p>No activity data yet. Start tracking your steps!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Cloud Sync & Wearable Integration Manager
+        class CloudSyncManager {
+            constructor() {
+                this.connectedService = null;
+                this.isConnected = false;
+                this.syncedSteps = 0;
+                this.services = {
+                    'google-fit': { name: 'Google Fit', connected: false, steps: 0 },
+                    'apple-health': { name: 'Apple Health', connected: false, steps: 0 },
+                    'samsung-health': { name: 'Samsung Health', connected: false, steps: 0 },
+                    'fitbit': { name: 'Fitbit', connected: false, steps: 0 }
+                };
+                
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.loadConnectionState();
+                this.updateDisplay();
+            }
+
+            bindEvents() {
+                // Service selection
+                document.querySelectorAll('.service-card').forEach(card => {
+                    card.addEventListener('click', (e) => {
+                        this.selectService(e.currentTarget.dataset.service);
+                    });
+                });
+
+                // Control buttons
+                document.getElementById('connect-service').addEventListener('click', () => {
+                    this.connectToService();
+                });
+
+                document.getElementById('sync-now').addEventListener('click', () => {
+                    this.syncSteps();
+                });
+
+                document.getElementById('disconnect-service').addEventListener('click', () => {
+                    this.disconnectService();
+                });
+
+                document.getElementById('simulate-cloud-sync').addEventListener('click', () => {
+                    this.simulateCloudSync();
+                });
+
+                // Manual activity button
+                document.getElementById('add-activity-btn').addEventListener('click', () => {
+                    this.addManualActivity();
+                });
+            }
+
+            selectService(serviceId) {
+                // Deselect all services
+                document.querySelectorAll('.service-card').forEach(card => {
+                    card.classList.remove('active');
+                });
+
+                // Select clicked service
+                document.querySelector(`[data-service="${serviceId}"]`).classList.add('active');
+                this.connectedService = serviceId;
+
+                // Update connect button state
+                const isAlreadyConnected = this.services[serviceId].connected;
+                document.getElementById('connect-service').disabled = isAlreadyConnected;
+                document.getElementById('disconnect-service').disabled = !isAlreadyConnected;
+                document.getElementById('sync-now').disabled = !isAlreadyConnected;
+
+                this.updateSyncInfo(`Selected: ${this.services[serviceId].name}. ${isAlreadyConnected ? 'Click Sync Now to update steps.' : 'Click Connect to link your account.'}`);
+            }
+
+            async connectToService() {
+                if (!this.connectedService) {
+                    this.updateSyncInfo('Please select a service first.');
+                    return;
+                }
+
+                this.showSyncProgress();
+                this.updateSyncMessage('Connecting to ' + this.services[this.connectedService].name + '...');
+
+                // Simulate API connection process
+                await this.simulateProgress(30, 'Authenticating...');
+                await this.simulateProgress(60, 'Requesting permissions...');
+                await this.simulateProgress(90, 'Finalizing connection...');
+
+                // Mark service as connected
+                this.services[this.connectedService].connected = true;
+                this.isConnected = true;
+
+                // Update UI
+                this.updateServiceStatus(this.connectedService, 'Connected', 'connected');
+                this.updateConnectionState();
+                this.hideSyncProgress();
+
+                document.getElementById('connect-service').disabled = true;
+                document.getElementById('disconnect-service').disabled = false;
+                document.getElementById('sync-now').disabled = false;
+                document.getElementById('device-list').style.display = 'block';
+
+                this.updateSyncInfo(`Successfully connected to ${this.services[this.connectedService].name}! Click "Sync Now" to fetch your steps.`);
+            }
+
+            async syncSteps() {
+                if (!this.connectedService || !this.isConnected) {
+                    this.updateSyncInfo('Please connect to a service first.');
+                    return;
+                }
+
+                this.showSyncProgress();
+                this.updateSyncMessage('Syncing steps from ' + this.services[this.connectedService].name + '...');
+
+                // Simulate sync process
+                await this.simulateProgress(25, 'Fetching step data...');
+                await this.simulateProgress(50, 'Processing activity...');
+                await this.simulateProgress(75, 'Calculating calories...');
+                await this.simulateProgress(100, 'Sync complete!');
+
+                // Generate realistic step data based on service
+                const steps = this.generateRealisticStepData();
+                this.syncedSteps = steps;
+                this.services[this.connectedService].steps = steps;
+
+                // Update display
+                this.updateDisplay();
+                this.hideSyncProgress();
+
+                // Update steps input
+                document.getElementById('steps-input').value = steps;
+
+                this.updateLastSyncTime();
+                this.updateSyncInfo(`Successfully synced ${steps.toLocaleString()} steps from ${this.services[this.connectedService].name}!`);
+            }
+
+            disconnectService() {
+                if (this.connectedService) {
+                    this.services[this.connectedService].connected = false;
+                    this.isConnected = false;
+                    this.syncedSteps = 0;
+
+                    this.updateServiceStatus(this.connectedService, 'Not Connected', '');
+                    this.updateConnectionState();
+                    this.updateDisplay();
+
+                    document.getElementById('connect-service').disabled = false;
+                    document.getElementById('disconnect-service').disabled = true;
+                    document.getElementById('sync-now').disabled = true;
+                    document.getElementById('device-list').style.display = 'none';
+
+                    this.updateSyncInfo(`Disconnected from ${this.services[this.connectedService].name}.`);
+                    this.connectedService = null;
+
+                    // Deselect service
+                    document.querySelectorAll('.service-card').forEach(card => {
+                        card.classList.remove('active');
+                    });
+                }
+            }
+
+            simulateCloudSync() {
+                // Simulate a successful cloud sync with realistic data
+                const simulatedSteps = Math.floor(Math.random() * 5000) + 3000; // 3000-8000 steps
+                this.syncedSteps = simulatedSteps;
+
+                this.updateDisplay();
+                document.getElementById('steps-input').value = simulatedSteps;
+
+                this.updateLastSyncTime();
+                this.updateSyncInfo(`Simulated sync: ${simulatedSteps.toLocaleString()} steps imported.`);
+            }
+
+            generateRealisticStepData() {
+                // Generate realistic step data based on time of day
+                const now = new Date();
+                const hour = now.getHours();
+                let baseSteps;
+
+                if (hour < 6) baseSteps = 500 + Math.random() * 1000;  // Early morning
+                else if (hour < 12) baseSteps = 2000 + Math.random() * 3000; // Morning
+                else if (hour < 18) baseSteps = 5000 + Math.random() * 4000; // Afternoon
+                else baseSteps = 7000 + Math.random() * 3000; // Evening
+
+                return Math.floor(baseSteps);
+            }
+
+            showSyncProgress() {
+                document.getElementById('sync-progress').style.display = 'block';
+                document.getElementById('sync-status').className = 'sync-status status-syncing';
+                document.getElementById('sync-status').innerHTML = '<i class="bi bi-arrow-repeat me-2"></i>Syncing...';
+            }
+
+            hideSyncProgress() {
+                document.getElementById('sync-progress').style.display = 'none';
+                document.getElementById('sync-status').className = 'sync-status status-connected';
+                document.getElementById('sync-status').innerHTML = '<i class="bi bi-cloud-check me-2"></i>Connected';
+            }
+
+            async simulateProgress(targetPercent, message) {
+                return new Promise(resolve => {
+                    const interval = setInterval(() => {
+                        const currentPercent = parseInt(document.getElementById('sync-progress-bar').style.width) || 0;
+                        if (currentPercent < targetPercent) {
+                            document.getElementById('sync-progress-bar').style.width = (currentPercent + 1) + '%';
+                            if (currentPercent % 20 === 0) {
+                                this.updateSyncMessage(message);
+                            }
+                        } else {
+                            clearInterval(interval);
+                            resolve();
+                        }
+                    }, 30);
+                });
+            }
+
+            updateSyncMessage(message) {
+                document.getElementById('sync-message').textContent = message;
+            }
+
+            updateServiceStatus(serviceId, status, statusClass) {
+                const statusElement = document.getElementById(`${serviceId}-status`);
+                statusElement.textContent = status;
+                statusElement.className = `service-status ${statusClass}`;
+            }
+
+            updateConnectionState() {
+                const connectedServices = Object.values(this.services).filter(service => service.connected).length;
+                
+                if (connectedServices > 0) {
+                    document.getElementById('sync-status').className = 'sync-status status-connected';
+                    document.getElementById('sync-status').innerHTML = `<i class="bi bi-cloud-check me-2"></i>Connected (${connectedServices} services)`;
+                } else {
+                    document.getElementById('sync-status').className = 'sync-status status-disconnected';
+                    document.getElementById('sync-status').innerHTML = '<i class="bi bi-cloud-slash me-2"></i>Disconnected';
+                }
+            }
+
+            updateDisplay() {
+                document.getElementById('synced-step-count').textContent = this.syncedSteps.toLocaleString();
+                if (window.activityTracker) {
+                    window.activityTracker.updateStats();
+                }
+            }
+
+            updateSyncInfo(message) {
+                document.getElementById('sync-info-message').innerHTML = `<strong>${message}</strong>`;
+            }
+
+            updateLastSyncTime() {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString();
+                document.getElementById('last-sync-time').textContent = `Last sync: ${timeString}`;
+            }
+
+            loadConnectionState() {
+                // In a real app, this would load from localStorage or a backend
+                const savedState = localStorage.getItem('fittrack-cloud-sync');
+                if (savedState) {
+                    const state = JSON.parse(savedState);
+                    this.services = state.services;
+                    this.connectedService = state.connectedService;
+                    this.syncedSteps = state.syncedSteps || 0;
+
+                    // Update UI based on saved state
+                    Object.keys(this.services).forEach(serviceId => {
+                        if (this.services[serviceId].connected) {
+                            this.updateServiceStatus(serviceId, 'Connected', 'connected');
+                        }
+                    });
+
+                    if (this.connectedService) {
+                        document.querySelector(`[data-service="${this.connectedService}"]`).classList.add('active');
+                        document.getElementById('connect-service').disabled = true;
+                        document.getElementById('disconnect-service').disabled = false;
+                        document.getElementById('sync-now').disabled = false;
+                        document.getElementById('device-list').style.display = 'block';
+                    }
+
+                    this.updateConnectionState();
+                    this.updateDisplay();
+                }
+            }
+
+            saveConnectionState() {
+                const state = {
+                    services: this.services,
+                    connectedService: this.connectedService,
+                    syncedSteps: this.syncedSteps
+                };
+                localStorage.setItem('fittrack-cloud-sync', JSON.stringify(state));
+            }
+
+            addManualActivity() {
+                const stepsInput = document.getElementById('steps-input');
+                const steps = parseInt(stepsInput.value);
+                
+                if (!steps || steps <= 0) {
+                    alert('Please enter a valid number of steps');
+                    return;
+                }
+
+                if (window.activityTracker) {
+                    window.activityTracker.addActivity();
+                }
+            }
+        }
+
+        // Linear regression model for calories estimation
+        class CaloriesCalculator {
+            constructor() {
+                this.baseCaloriesPerStep = 0.04;
+            }
+            
+            calculateCalories(steps, weight) {
+                const weightFactor = weight / 70;
+                return Math.round(steps * this.baseCaloriesPerStep * weightFactor);
+            }
+        }
+
+        // Activity Tracker Class
+        class ActivityTracker {
+            constructor() {
+                this.calculator = new CaloriesCalculator();
+                this.activities = JSON.parse(localStorage.getItem('fittrack-activities')) || [];
+                this.stepsGoal = 10000;
+                this.caloriesGoal = 500;
+                this.init();
+            }
+            
+            init() {
+                this.updateStats();
+                this.renderChart();
+                this.renderHistory();
+            }
+            
+            addActivity() {
+                const stepsInput = document.getElementById('steps-input');
+                const weightInput = document.getElementById('weight-input');
+                
+                const steps = parseInt(stepsInput.value);
+                const weight = parseInt(weightInput.value) || 70;
+                
+                if (!steps || steps <= 0) {
+                    alert('Please enter a valid number of steps');
+                    return;
+                }
+                
+                const calories = this.calculator.calculateCalories(steps, weight);
+                const today = new Date().toISOString().split('T')[0];
+                
+                // Check if we already have an entry for today
+                const existingIndex = this.activities.findIndex(activity => activity.date === today);
+                
+                if (existingIndex !== -1) {
+                    // Update existing entry
+                    this.activities[existingIndex].steps = steps;
+                    this.activities[existingIndex].calories = calories;
+                    this.activities[existingIndex].weight = weight;
+                } else {
+                    // Add new entry
+                    this.activities.unshift({
+                        date: today,
+                        steps: steps,
+                        calories: calories,
+                        weight: weight
+                    });
+                }
+                
+                // Limit to last 30 days
+                if (this.activities.length > 30) {
+                    this.activities = this.activities.slice(0, 30);
+                }
+                
+                // Save to localStorage
+                localStorage.setItem('fittrack-activities', JSON.stringify(this.activities));
+                
+                // Clear inputs (except weight)
+                stepsInput.value = '';
+                
+                // Update UI
+                this.updateStats();
+                this.renderChart();
+                this.renderHistory();
+            }
+            
+            updateStats() {
+                const today = new Date().toISOString().split('T')[0];
+                const todayActivity = this.activities.find(activity => activity.date === today);
+                
+                // Today's steps and calories
+                const todaySteps = todayActivity ? todayActivity.steps : 0;
+                const todayCalories = todayActivity ? todayActivity.calories : 0;
+                
+                document.getElementById('today-steps').textContent = todaySteps.toLocaleString();
+                document.getElementById('today-calories').textContent = todayCalories.toLocaleString();
+                
+                // Steps progress
+                const stepsProgress = Math.min((todaySteps / this.stepsGoal) * 100, 100);
+                document.getElementById('steps-progress-bar').style.width = `${stepsProgress}%`;
+                document.getElementById('steps-progress-text').textContent = `${Math.round(stepsProgress)}%`;
+                
+                // Calories progress
+                const caloriesProgress = Math.min((todayCalories / this.caloriesGoal) * 100, 100);
+                document.getElementById('calories-progress-bar').style.width = `${caloriesProgress}%`;
+                document.getElementById('calories-progress-text').textContent = `${Math.round(caloriesProgress)}%`;
+                
+                // Active days (days with at least 5000 steps)
+                const last7Days = this.getLastNDays(7);
+                const activeDays = last7Days.filter(date => {
+                    const activity = this.activities.find(a => a.date === date);
+                    return activity && activity.steps >= 5000;
+                }).length;
+                
+                document.getElementById('active-days').textContent = activeDays;
+                
+                // Average steps
+                const last7Activities = this.activities
+                    .filter(activity => last7Days.includes(activity.date))
+                    .slice(0, 7);
+                
+                const avgSteps = last7Activities.length > 0 
+                    ? Math.round(last7Activities.reduce((sum, activity) => sum + activity.steps, 0) / last7Activities.length)
+                    : 0;
+                
+                document.getElementById('avg-steps').textContent = avgSteps.toLocaleString();
+            }
+            
+            getLastNDays(n) {
+                const dates = [];
+                for (let i = 0; i < n; i++) {
+                    const date = new Date();
+                    date.setDate(date.getDate() - i);
+                    dates.push(date.toISOString().split('T')[0]);
+                }
+                return dates.reverse();
+            }
+            
+            renderChart() {
+                const ctx = document.getElementById('activity-chart').getContext('2d');
+                
+                // Get last 7 days of data
+                const last7Days = this.getLastNDays(7);
+                const chartData = last7Days.map(date => {
+                    const activity = this.activities.find(a => a.date === date);
+                    return {
+                        date: date,
+                        steps: activity ? activity.steps : 0,
+                        calories: activity ? activity.calories : 0
+                    };
+                });
+                
+                // Destroy existing chart if it exists
+                if (this.activityChart) {
+                    this.activityChart.destroy();
+                }
+                
+                // Create new chart
+                this.activityChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: chartData.map(item => {
+                            const date = new Date(item.date);
+                            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                        }),
+                        datasets: [
+                            {
+                                label: 'Steps',
+                                data: chartData.map(item => item.steps),
+                                borderColor: '#3a86ff',
+                                backgroundColor: 'rgba(58, 134, 255, 0.1)',
+                                tension: 0.3,
+                                yAxisID: 'y'
+                            },
+                            {
+                                label: 'Calories',
+                                data: chartData.map(item => item.calories),
+                                borderColor: '#ff006e',
+                                backgroundColor: 'rgba(255, 0, 110, 0.1)',
+                                tension: 0.3,
+                                yAxisID: 'y1'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                },
+                                ticks: {
+                                    color: 'rgba(255, 255, 255, 0.7)'
+                                }
+                            },
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                },
+                                ticks: {
+                                    color: 'rgba(255, 255, 255, 0.7)'
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Steps',
+                                    color: 'rgba(255, 255, 255, 0.7)'
+                                }
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                grid: {
+                                    drawOnChartArea: false
+                                },
+                                ticks: {
+                                    color: 'rgba(255, 255, 255, 0.7)'
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Calories',
+                                    color: 'rgba(255, 255, 255, 0.7)'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: 'rgba(255, 255, 255, 0.7)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            renderHistory() {
+                const historyContainer = document.getElementById('activity-history');
+                
+                if (this.activities.length === 0) {
+                    historyContainer.innerHTML = `
+                        <div class="empty-state">
+                            <i class="bi bi-activity"></i>
+                            <p>No activity data yet. Start tracking your steps!</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                historyContainer.innerHTML = '';
+                
+                this.activities.forEach(activity => {
+                    const date = new Date(activity.date);
+                    const formattedDate = date.toLocaleDateString('en-US', { 
+                        weekday: 'short', 
+                        year: 'numeric', 
+                        month: 'short', 
+                        day: 'numeric' 
+                    });
+                    
+                    const historyItem = document.createElement('div');
+                    historyItem.className = 'history-item';
+                    historyItem.innerHTML = `
+                        <div class="history-date">${formattedDate}</div>
+                        <div class="history-stats">
+                            <span class="history-steps">${activity.steps.toLocaleString()} steps</span>
+                            <span class="history-calories">${activity.calories} cal</span>
+                        </div>
+                    `;
+                    
+                    historyContainer.appendChild(historyItem);
+                });
+            }
+        }
+
+        // Initialize everything when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            window.cloudSyncManager = new CloudSyncManager();
+            window.activityTracker = new ActivityTracker();
+        });
+
+        // Go back to previous page
+        function goBack() {
+            window.history.back();
+        }
+    </script>
+</body>
+</html>

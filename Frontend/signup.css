@@ -1,0 +1,204 @@
+@import url("https://fonts.googleapis.com/css?family=Poppins:200,300,400,500,600,700,800,900&display=swap");
+@import url("https://use.fontawesome.com/releases/v6.5.1/css/all.css");
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: #25252b;
+}
+
+* {
+  font-family: "Poppins", sans-serif;
+}
+
+@property --a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* Outer animated box */
+.box {
+  position: relative;
+  width: 400px;  /* same size as login before hover */
+  height: 200px; /* small thick frame */
+  background: repeating-conic-gradient(
+    from var(--a),
+    #ff2770 0%,
+    #ff2770 5%,
+    transparent 5%,
+    transparent 40%,
+    #ff2770 50%
+  );
+  filter: drop-shadow(0 15px 50px #000);
+  border-radius: 20px;
+  animation: rotating 4s linear infinite;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: 0.5s;
+}
+
+@keyframes rotating {
+  0% { --a: 0deg; }
+  100% { --a: 360deg; }
+}
+
+.box::before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: repeating-conic-gradient(
+    from var(--a),
+    #45f3ff 0%,
+    #45f3ff 5%,
+    transparent 5%,
+    transparent 40%,
+    #45f3ff 50%
+  );
+  filter: drop-shadow(0 15px 50px #000);
+  border-radius: 20px;
+  animation: rotating 4s linear infinite;
+  animation-delay: -1s;
+}
+
+.box::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  background: #2d2d39;
+  border-radius: 15px;
+  border: 8px solid #25252b;
+}
+
+/* Expand box on hover */
+.box:hover {
+  width: 450px;
+  height: 700px; /* increased to fit full signup form + Google button + footer */
+}
+
+.login {
+  position: absolute;
+  inset: 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  border-radius: 10px;
+  background: #00000033;
+  color: #fff;
+  z-index: 1000;
+  box-shadow: inset 0 10px 20px #00000080;
+  border-bottom: 2px solid #ffffff80;
+  transition: 0.5s;
+  overflow: hidden;
+  padding-top: 20px;
+}
+
+.loginBx {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 70%;
+  transition: 0.5s;
+}
+
+/* Heading always visible */
+.loginBx h2 {
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: #fff;
+  line-height: 1;
+  font-size: 1.8em;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.loginBx h2 i {
+  color: #ff2770;
+  text-shadow: 0 0 5px #ff2770, 0 0 20px #ff2770;
+}
+
+/* All form inputs + Google button + footer hidden initially */
+.loginBx .inputs,
+.loginBx input[type="text"],
+.loginBx input[type="email"],
+.loginBx input[type="password"],
+.loginBx input[type="submit"],
+.loginBx .g_id_signin,
+.loginBx .group {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: 0.5s;
+}
+
+/* Reveal everything on hover */
+.box:hover .loginBx .inputs,
+.box:hover .loginBx input[type="text"],
+.box:hover .loginBx input[type="email"],
+.box:hover .loginBx input[type="password"],
+.box:hover .loginBx input[type="submit"],
+.box:hover .loginBx .g_id_signin,
+.box:hover .loginBx .group {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Wrap the main inputs inside .inputs for styling */
+.inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+/* Style all inputs */
+input {
+  width: 100%;
+  padding: 10px 20px;
+  font-size: 1em;
+  color: #fff;
+  background: #0000001a;
+  border: 2px solid #fff;
+  border-radius: 30px;
+  outline: none;
+}
+
+input::placeholder {
+  color: #999;
+}
+
+input[type="submit"] {
+  background: #45f3ff;
+  border: none;
+  font-weight: 500;
+  color: #111;
+  cursor: pointer;
+  transition: 0.5s;
+}
+
+input[type="submit"]:hover {
+  box-shadow: 0 0 10px #45f3ff, 0 0 60px #45f3ff;
+}
+
+/* Footer links */
+.group {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.group a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.group a:nth-child(2) {
+  color: #ff2770;
+  font-weight: 600;
+}

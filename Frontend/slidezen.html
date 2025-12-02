@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI PPT Maker Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&family=Montserrat:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Open+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Reset some default styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary-blue: #0099cc;
+            --primary-blue-dark: #007399;
+            --accent-cyan: #00b8b8;
+            --accent-purple: #4f46e5;
+            --background-dark: #f5f7fa;
+            --background-darker: #e8ecf1;
+            --background-card: rgba(255, 255, 255, 0.95);
+            --background-glass: rgba(0, 0, 0, 0.03);
+            --text-primary: #1a202c;
+            --text-secondary: #4a5568;
+            --text-muted: #718096;
+            --border-glass: rgba(0, 0, 0, 0.1);
+            --shadow-glow: 0 0 20px rgba(0, 153, 204, 0.15);
+            --shadow-soft: 0 4px 16px rgba(0, 0, 0, 0.1);
+            
+            --primary-color: #0099cc;
+            --primary-hover: #007399;
+            --secondary-color: #00b8b8;
+            --accent-color: #4f46e5;
+            --success-color: #10b981;
+            --dark-color: #1a202c;
+            --light-color: #ffffff;
+            --gray-color: #718096;
+            --border-color: #e2e8f0;
+            --background-color: #f7fafc;
+            --card-background: #ffffff;
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 8px 32px rgba(0, 153, 204, 0.2);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --gradient-primary: linear-gradient(135deg, #0099cc 0%, #00b8b8 100%);
+            --gradient-secondary: linear-gradient(135deg, #00b8b8 0%, #4f46e5 100%);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text-primary);
+        }
+
+        .container {
+            background-color: var(--card-background);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--border-color);
+            width: 90%;
+            max-width: 700px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            margin-bottom: 12px;
+            color: var(--dark-color);
+            font-weight: 700;
+            font-size: 2.75rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            font-size: 1.2rem;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 28px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 18px;
+            font-size: 16px;
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+            font-family: inherit;
+            transition: var(--transition);
+            background: var(--background-color);
+            color: var(--text-primary);
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 4px rgba(0, 153, 204, 0.1);
+            background: var(--light-color);
+        }
+
+        input[type="text"]::placeholder {
+            color: var(--text-muted);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .option-card {
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            background: var(--card-background);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-primary);
+            opacity: 0.05;
+            transition: var(--transition);
+        }
+
+        .option-card:hover {
+            border-color: var(--primary-blue);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .option-card:hover::before {
+            left: 0;
+        }
+
+        .option-card.selected {
+            border-color: var(--primary-blue);
+            background: linear-gradient(135deg, rgba(0, 153, 204, 0.05), rgba(0, 184, 184, 0.05));
+            box-shadow: var(--shadow-glow);
+        }
+
+        .option-card.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 24px;
+            height: 24px;
+            background: var(--primary-blue);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .option-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .option-name {
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text-primary);
+        }
+
+        .theme-preview {
+            width: 100%;
+            height: 70px;
+            border-radius: 12px;
+            margin-top: 8px;
+            border: 2px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .option-card.selected .theme-preview {
+            border-color: var(--primary-blue);
+            transform: scale(1.05);
+        }
+
+        .font-option {
+            font-size: 16px;
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            background: var(--card-background);
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .font-option:hover {
+            border-color: var(--primary-blue);
+            transform: translateY(-2px);
+        }
+
+        .font-option.selected {
+            border-color: var(--primary-blue);
+            background: linear-gradient(135deg, rgba(0, 153, 204, 0.1), rgba(0, 184, 184, 0.1));
+            font-weight: 600;
+        }
+
+        button {
+            padding: 18px 32px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            transition: var(--transition);
+            font-family: inherit;
+            width: 100%;
+            margin-top: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:disabled {
+            background: var(--gray-color);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        button:disabled::before {
+            display: none;
+        }
+
+        .message {
+            margin-top: 20px;
+            font-size: 15px;
+            color: var(--secondary-color);
+            height: 20px;
+            font-weight: 500;
+        }
+
+        .message.success {
+            color: var(--success-color);
+        }
+
+        .loading {
+            margin-top: 20px;
+            font-size: 15px;
+            color: var(--dark-color);
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: var(--border-color);
+            border-radius: 4px;
+            margin-top: 16px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: var(--gradient-primary);
+            width: 0%;
+            transition: width 0.4s ease;
+            border-radius: 4px;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            text-align: center;
+            position: relative;
+            padding-bottom: 12px;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: var(--gradient-primary);
+            border-radius: 2px;
+        }
+
+        .selected-config {
+            background: var(--background-color);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            border-left: 4px solid var(--primary-blue);
+        }
+
+        .config-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            text-align: left;
+        }
+
+        .config-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .config-label {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .config-value {
+            font-weight: 700;
+            color: var(--primary-blue);
+            font-size: 14px;
+        }
+
+        .config-badge {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Font family styles */
+        .font-inter { font-family: 'Inter', sans-serif; }
+        .font-roboto { font-family: 'Roboto', sans-serif; }
+        .font-montserrat { font-family: 'Montserrat', sans-serif; }
+        .font-poppins { font-family: 'Poppins', sans-serif; }
+        .font-open-sans { font-family: 'Open Sans', sans-serif; }
+
+        /* Theme preview colors */
+        .theme-modern { background: linear-gradient(135deg, #0099cc 0%, #00b8b8 100%); }
+        .theme-corporate { background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%); }
+        .theme-creative { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); }
+        .theme-minimal { background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%); }
+        .theme-professional { background: linear-gradient(135deg, #00b894 0%, #00cec9 100%); }
+
+        /* Slider styles */
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: var(--border-color);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: var(--shadow);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: var(--shadow);
+        }
+
+        .slide-count-display {
+            text-align: center;
+            font-weight: 600;
+            color: var(--primary-blue);
+            margin-top: 12px;
+            font-size: 1.1rem;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .advanced-section {
+            animation: slideDown 0.5s ease;
+        }
+
+        /* Light theme specific adjustments */
+        .container {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.95) 100%);
+        }
+
+        .option-card:hover {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(248, 250, 252, 0.8) 100%);
+        }
+
+        .selected-config {
+            background: linear-gradient(135deg, rgba(240, 249, 255, 0.8) 0%, rgba(235, 248, 255, 0.8) 100%);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>AI PPT Maker Pro</h1>
+        <p class="subtitle">Create stunning presentations with AI-powered content and design customization</p>
+        
+        <div class="form-group">
+            <label for="topic">🎯 Presentation Topic</label>
+            <input type="text" id="topic" placeholder="Enter your topic (e.g., Artificial Intelligence, Renewable Energy, Space Exploration)">
+        </div>
+
+        <!-- Selected Configuration Display -->
+        <div class="selected-config">
+            <div class="config-items">
+                <div class="config-item">
+                    <span class="config-label">Template:</span>
+                    <span class="config-badge" id="currentTemplate">Modern</span>
+                </div>
+                <div class="config-item">
+                    <span class="config-label">Theme:</span>
+                    <span class="config-badge" id="currentTheme">Modern Blue</span>
+                </div>
+                <div class="config-item">
+                    <span class="config-label">Font:</span>
+                    <span class="config-badge" id="currentFont">Inter</span>
+                </div>
+                <div class="config-item">
+                    <span class="config-label">Slides:</span>
+                    <span class="config-badge" id="currentSlides">5</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Options - Always Visible -->
+        <div class="advanced-section">
+            <div class="section-title">🎨 Design Customization</div>
+            
+            <div class="form-group">
+                <label>Template Style</label>
+                <div class="options-grid">
+                    <div class="option-card" onclick="selectOption('template', 'modern', 'Modern')">
+                        <div class="option-icon">🎨</div>
+                        <div class="option-name">Modern</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption('template', 'corporate', 'Corporate')">
+                        <div class="option-icon">🏢</div>
+                        <div class="option-name">Corporate</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption('template', 'creative', 'Creative')">
+                        <div class="option-icon">✨</div>
+                        <div class="option-name">Creative</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption('template', 'minimal', 'Minimal')">
+                        <div class="option-icon">⚪</div>
+                        <div class="option-name">Minimal</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Color Theme</label>
+                <div class="options-grid">
+                    <div class="option-card" onclick="selectOption('theme', 'modern', 'Modern Blue')">
+                        <div class="theme-preview theme-modern"></div>
+                        <div class="option-name">Modern Blue</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption('theme', 'corporate', 'Corporate')">
+                        <div class="theme-preview theme-corporate"></div>
+                        <div class="option-name">Corporate</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption('theme', 'creative', 'Creative')">
+                        <div class="theme-preview theme-creative"></div>
+                        <div class="option-name">Creative</div>
+                    </div>
+                    <div class="option-card" onclick="selectOption('theme', 'professional', 'Professional')">
+                        <div class="theme-preview theme-professional"></div>
+                        <div class="option-name">Professional</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Font Family</label>
+                <div class="options-grid">
+                    <div class="font-option font-inter" onclick="selectOption('font', 'inter', 'Inter')">Inter</div>
+                    <div class="font-option font-roboto" onclick="selectOption('font', 'roboto', 'Roboto')">Roboto</div>
+                    <div class="font-option font-montserrat" onclick="selectOption('font', 'montserrat', 'Montserrat')">Montserrat</div>
+                    <div class="font-option font-poppins" onclick="selectOption('font', 'poppins', 'Poppins')">Poppins</div>
+                    <div class="font-option font-open-sans" onclick="selectOption('font', 'open-sans', 'Open Sans')">Open Sans</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="slideCount">📊 Number of Slides</label>
+                <input type="range" id="slideCount" min="3" max="10" value="5" oninput="updateSlideCount()">
+                <div class="slide-count-display" id="slideCountValue">5 slides</div>
+            </div>
+        </div>
+
+        <div class="message" id="msg"></div>
+        <button onclick="generatePPT()" id="generateBtn">🚀 Generate Presentation</button>
+        
+        <div class="loading" id="loading">
+            <div>✨ Generating your presentation...</div>
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <div id="status">Initializing AI engine...</div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration state with display names
+        const config = {
+            template: { value: 'modern', display: 'Modern' },
+            theme: { value: 'modern', display: 'Modern Blue' },
+            font: { value: 'inter', display: 'Inter' },
+            slideCount: 5
+        };
+
+        // Initialize selections
+        document.addEventListener('DOMContentLoaded', function() {
+            selectOption('template', 'modern', 'Modern');
+            selectOption('theme', 'modern', 'Modern Blue');
+            selectOption('font', 'inter', 'Inter');
+            updateSlideCount();
+        });
+
+        function selectOption(type, value, displayName) {
+            config[type].value = value;
+            config[type].display = displayName;
+            
+            // Update UI selection
+            const elements = document.querySelectorAll(`[onclick*="${type}, ${value}"]`);
+            const allOptions = document.querySelectorAll(`[onclick*="${type}, "]`);
+            
+            // Remove selected class from all options
+            allOptions.forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // Add selected class to chosen option
+            elements.forEach(element => {
+                element.classList.add('selected');
+            });
+
+            // Update configuration display
+            updateConfigDisplay();
+        }
+
+        function updateSlideCount() {
+            const slider = document.getElementById('slideCount');
+            const valueDisplay = document.getElementById('slideCountValue');
+            config.slideCount = parseInt(slider.value);
+            valueDisplay.textContent = `${config.slideCount} slides`;
+            updateConfigDisplay();
+        }
+
+        function updateConfigDisplay() {
+            document.getElementById('currentTemplate').textContent = config.template.display;
+            document.getElementById('currentTheme').textContent = config.theme.display;
+            document.getElementById('currentFont').textContent = config.font.display;
+            document.getElementById('currentSlides').textContent = config.slideCount;
+        }
+
+        async function generatePPT() {
+            const topic = document.getElementById("topic").value.trim();
+            const msg = document.getElementById("msg");
+            const loading = document.getElementById("loading");
+            const progress = document.getElementById("progress");
+            const status = document.getElementById("status");
+            const generateBtn = document.getElementById("generateBtn");
+
+            msg.textContent = '';
+            msg.className = 'message';
+
+            if (!topic) {
+                msg.textContent = "Please enter a topic!";
+                return;
+            }
+
+            // Disable button and show loading
+            generateBtn.disabled = true;
+            loading.style.display = 'block';
+            progress.style.width = '0%';
+            status.textContent = 'Initializing AI engine...';
+
+            try {
+                // Simulate progress updates
+                const progressInterval = setInterval(() => {
+                    const currentWidth = parseInt(progress.style.width) || 0;
+                    if (currentWidth < 90) {
+                        const newWidth = currentWidth + 10;
+                        progress.style.width = `${newWidth}%`;
+                        
+                        // Update status messages
+                        if (newWidth < 25) {
+                            status.textContent = 'Analyzing topic...';
+                        } else if (newWidth < 50) {
+                            status.textContent = 'Fetching content from Wikipedia...';
+                        } else if (newWidth < 75) {
+                            status.textContent = 'Downloading high-quality images...';
+                        } else {
+                            status.textContent = 'Creating presentation layout...';
+                        }
+                    }
+                }, 600);
+
+                const response = await fetch("http://127.0.0.1:8001/generate_ppt/", {
+                    method: "POST",
+                    headers: { 
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ 
+                        topic,
+                        config: {
+                            template: config.template.value,
+                            theme: config.theme.value,
+                            font: config.font.value,
+                            slideCount: config.slideCount
+                        }
+                    })
+                });
+
+                clearInterval(progressInterval);
+                progress.style.width = '100%';
+                status.textContent = 'Finalizing presentation...';
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const blob = await response.blob();
+                
+                // Small delay to show completion
+                setTimeout(() => {
+                    loading.style.display = 'none';
+                    generateBtn.disabled = false;
+                    
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = `${topic.replace(/\s+/g, '_')}_presentation.pptx`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    window.URL.revokeObjectURL(url);
+                    
+                    msg.textContent = "🎉 Presentation downloaded successfully!";
+                    msg.className = 'message success';
+                    
+                    // Reset message after 4 seconds
+                    setTimeout(() => {
+                        msg.textContent = '';
+                        msg.className = 'message';
+                    }, 4000);
+                }, 1200);
+
+            } catch (error) {
+                loading.style.display = 'none';
+                generateBtn.disabled = false;
+                msg.textContent = "❌ Failed to generate PPT. Make sure the PPT service is running on http://127.0.0.1:8001";
+                console.error("Error:", error);
+            }
+        }
+
+        // Allow Enter key to trigger generation
+        document.getElementById('topic').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generatePPT();
+            }
+        });
+    </script>
+
+</body>
+</html> 

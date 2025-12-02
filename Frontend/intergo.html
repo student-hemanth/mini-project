@@ -1,0 +1,503 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill-Based Internship Finder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #2c3e50;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .search-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+            margin-bottom: 30px;
+        }
+
+        .search-title {
+            font-size: 1.5rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .skill-input-container {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .skill-input {
+            width: 100%;
+            padding: 15px 18px;
+            font-size: 1rem;
+            border: 1px solid #e0e6ed;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .skill-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+        }
+
+        .skills-hint {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        .suggestions-container {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #e0e6ed;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            margin-top: 5px;
+            overflow: hidden;
+            z-index: 10;
+            display: none;
+        }
+
+        .suggestion-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #f1f3f5;
+        }
+
+        .suggestion-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 20px;
+            width: 200px;
+        }
+
+        .search-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .results-container {
+            display: none;
+        }
+
+        .results-heading {
+            color: white;
+            font-size: 1.4rem;
+            margin: 30px 0 15px;
+        }
+
+        .results-subtitle {
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 20px;
+        }
+
+        .results-grid {
+            display: grid;
+            gap: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+
+        .internship-card {
+            background: white;
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .internship-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .internship-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .company-name {
+            font-size: 0.95rem;
+            color: #6c757d;
+        }
+
+        .badge {
+            background: rgba(102, 126, 234, 0.15);
+            color: #4c6fff;
+            padding: 6px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+        }
+
+        .location {
+            margin-top: 10px;
+            font-size: 0.95rem;
+            color: #495057;
+        }
+
+        .stipend {
+            margin-top: 5px;
+            font-size: 0.95rem;
+            color: #28a745;
+        }
+
+        .duration {
+            margin-top: 5px;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .skills {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .skill-tag {
+            background: #f1f3f5;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #495057;
+        }
+
+        .platform-chip {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        .apply-button {
+            margin-top: 15px;
+            width: 100%;
+            padding: 10px 0;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #28a745 0%, #32b768 100%);
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .apply-button:hover {
+            background: #218838;
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 1.2rem;
+            margin: 20px 0;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script src="config.js"></script>
+    <div class="container">
+        <div class="header">
+            <h1>InterGo</h1>
+            <p>Find internships that match your skills across platforms like Internshala, LinkedIn, and more.</p>
+        </div>
+
+        <div class="search-section">
+            <div class="search-title">What skills do you have?</div>
+            <div class="skill-input-container">
+                <input 
+                    type="text" 
+                    id="skillInput" 
+                    class="skill-input" 
+                    placeholder="e.g., React, Node.js, Python, Data Science"
+                >
+                <div id="suggestions" class="suggestions-container"></div>
+            </div>
+            <div class="skills-hint">
+                Tip: You can enter multiple skills separated by commas (e.g., "React, Node.js, MongoDB")
+            </div>
+            <button class="search-button" onclick="searchInternships()">
+                Find Internships
+            </button>
+        </div>
+
+        <div id="error" class="error" style="display: none;"></div>
+        <div id="loading" class="loading" style="display: none;">Searching internships for you...</div>
+
+        <div id="resultsContainer" class="results-container">
+            <div class="results-heading">Recommended Internships</div>
+            <div class="results-subtitle">
+                Based on your skills, here are some opportunities across popular platforms.
+            </div>
+            <div id="resultsGrid" class="results-grid">
+                <!-- Internship cards appear here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const skillInput = document.getElementById('skillInput');
+        const suggestions = document.getElementById('suggestions');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const resultsGrid = document.getElementById('resultsGrid');
+        const loading = document.getElementById('loading');
+        const errorDiv = document.getElementById('error');
+
+        const popularSkills = [
+            'React', 'Node.js', 'Python', 'JavaScript', 'Java',
+            'C++', 'HTML', 'CSS', 'Tailwind CSS', 'MongoDB',
+            'Data Science', 'Machine Learning', 'Django', 'Flask',
+            'SQL', 'PostgreSQL', 'AWS', 'DevOps', 'UI/UX'
+        ];
+
+        function showSuggestions() {
+            const query = skillInput.value.toLowerCase();
+            suggestions.innerHTML = '';
+            
+            if (!query) {
+                suggestions.style.display = 'none';
+                return;
+            }
+
+            const matchedSkills = popularSkills.filter(skill => 
+                skill.toLowerCase().includes(query)
+            ).slice(0, 7);
+
+            if (matchedSkills.length === 0) {
+                suggestions.style.display = 'none';
+                return;
+            }
+
+            matchedSkills.forEach(skill => {
+                const div = document.createElement('div');
+                div.className = 'suggestion-item';
+                div.textContent = skill;
+                div.onclick = () => {
+                    const current = skillInput.value.trim();
+                    if (current === '') {
+                        skillInput.value = skill;
+                    } else {
+                        const parts = current.split(',').map(s => s.trim()).filter(s => s);
+                        if (!parts.includes(skill)) {
+                            parts.push(skill);
+                            skillInput.value = parts.join(', ');
+                        }
+                    }
+                    suggestions.style.display = 'none';
+                };
+                suggestions.appendChild(div);
+            });
+
+            suggestions.style.display = 'block';
+        }
+
+        skillInput.addEventListener('input', showSuggestions);
+
+        function showError(message) {
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            resultsContainer.style.display = 'none';
+        }
+
+        // Search for internships
+        async function searchInternships() {
+            const skills = skillInput.value.trim();
+            
+            if (!skills) {
+                showError('Please enter at least one skill');
+                return;
+            }
+
+            loading.style.display = 'block';
+            errorDiv.style.display = 'none';
+            resultsContainer.style.display = 'none';
+
+            try {
+                // Call backend API endpoint
+                const base = (window.ZUNO_CONFIG && window.ZUNO_CONFIG.API_URL)
+                    ? window.ZUNO_CONFIG.API_URL
+                    : 'http://localhost:5000/api';
+
+                const response = await fetch(base + '/search-internships', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ skills: skills })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch internships');
+                }
+
+                const data = await response.json();
+
+                const internships = Array.isArray(data)
+                    ? data
+                    : (data && data.success && Array.isArray(data.results) ? data.results : []);
+
+                displayResults(internships);
+                
+            } catch (error) {
+                // For demo purposes, show mock data if backend is not available
+                console.log('Using mock data for demo, error:', error.message);
+                const mockInternships = generateMockInternships(skills);
+                displayResults(mockInternships);
+            }
+        }
+
+        function displayResults(internships) {
+            loading.style.display = 'none';
+            
+            if (internships.length === 0) {
+                showError('No internships found for the specified skills. Try different skills.');
+                return;
+            }
+
+            resultsGrid.innerHTML = '';
+            internships.forEach(internship => {
+                const card = createInternshipCard(internship);
+                resultsGrid.appendChild(card);
+            });
+
+            resultsContainer.style.display = 'block';
+        }
+
+        function createInternshipCard(internship) {
+            const card = document.createElement('div');
+            card.className = 'internship-card';
+
+            card.innerHTML = `
+                <div class="internship-header">
+                    <div>
+                        <div class="internship-title">${internship.title}</div>
+                        <div class="company-name">${internship.company}</div>
+                    </div>
+                    <span class="badge">${internship.platform}</span>
+                </div>
+                <div class="location">📍 ${internship.location}</div>
+                <div class="stipend">💰 ${internship.stipend}</div>
+                <div class="duration">⏱ ${internship.duration}</div>
+                <div class="skills">
+                    ${internship.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')}
+                </div>
+    <button class="apply-button"
+    onclick="window.open('${internship.applyUrl}', '_blank')">
+    Apply on ${internship.platform}
+</button>
+
+
+
+            `;
+            
+            return card;
+        }
+
+        function generateMockInternships(skills) {
+            const skillList = skills.split(',').map(s => s.trim()).filter(Boolean);
+            const platforms = ['Internshala', 'LinkedIn', 'Indeed', 'Unstop'];
+            const locations = ['Remote', 'Bangalore', 'Hyderabad', 'Pune', 'Chennai', 'Mumbai'];
+            const companies = ['TechNova Labs', 'CodeSphere', 'DataBridge', 'PixelCraft', 'CloudNest'];
+
+            return Array.from({ length: 8 }, (_, i) => {
+                const platform = platforms[i % platforms.length];
+                return {
+                    title: (skillList[0] || 'Software') + ' Developer Intern',
+                    company: companies[i % companies.length],
+                    location: locations[i % locations.length],
+                    stipend: '₹' + (8000 + i * 500) + '/month',
+                    duration: (3 + (i % 3)) + ' months',
+                    platform: platform,
+                    skills: skillList,
+                    applyUrl: 'https://' + platform.toLowerCase() + '.com/internship-' + (i + 1)
+                };
+            });
+        }
+
+        // Allow pressing Enter to search
+        skillInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchInternships();
+            }
+        });
+
+        // Hide suggestions when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!skillInput.contains(e.target) && !suggestions.contains(e.target)) {
+                suggestions.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

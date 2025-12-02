@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOVA • StudyZen</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <nav class="navbar navbar-light bg-white shadow-sm">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="index.html" onclick="sessionStorage.setItem('skipLoading','true')">
+        <img src="assets/logo.png" alt="" style="height:32px;"/>
+        <span class="ms-2 fw-semibold">NOVA</span>
+      </a>
+    </div>
+  </nav>
+  <main class="container py-5">
+    <div class="row">
+      <div class="col-lg-5">
+        <h1 class="h4 mb-3">New Note</h1>
+        <div id="sz-alert" class="alert d-none" role="alert"></div>
+        <form id="noteForm" class="card shadow-sm">
+          <div class="card-body">
+            <div class="mb-3">
+              <label for="title" class="form-label">Title</label>
+              <input type="text" id="title" class="form-control" placeholder="Algebra basics" required />
+            </div>
+            <div class="mb-3">
+              <label for="content" class="form-label">Content</label>
+              <textarea id="content" class="form-control" rows="6" placeholder="Key points..." required></textarea>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="submit" id="addBtn" class="btn btn-primary">Add Note</button>
+              <a class="btn btn-outline-secondary" href="index.html" onclick="sessionStorage.setItem('skipLoading','true')">Back to Home</a>
+            </div>
+          </div>
+        </form>
+        <p class="text-muted small mt-3">Uses backend endpoint /api/studyzen/notes</p>
+      </div>
+      <div class="col-lg-7 mt-5 mt-lg-0">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <h2 class="h4 m-0">Your Notes</h2>
+          <button id="refreshBtn" class="btn btn-sm btn-outline-secondary">Refresh</button>
+        </div>
+        <ul id="notesList" class="list-group shadow-sm"></ul>
+      </div>
+    </div>
+  </main>
+  <script src="config.js"></script>
+  <script>
+    (function() {
+      const apiBase = (window.ZUNO_CONFIG && window.ZUNO_CONFIG.API_URL) || 'http://localhost:5000/api';
+      const listEl = document.getElementById('notesList');
+      const alertBox = document.getElementById('sz-alert');
+      const form = document.getElementById('noteForm');
+      const addBtn = document.getElementById('addBtn');
+      const refreshBtn = document.getElementById('refreshBtn');
+
+      function showAlert(type, message) {
+        alertBox.className = 'alert alert-' + type;
+        alertBox.textContent = message;
+        alertBox.classList.remove('d-none');
+      }
+
+      async function loadNotes() {
+        listEl.innerHTML = '<li class="list-group-item">Loading...</li>';
+        try {
+          const res = await fetch(apiBase + '/studyzen/notes');
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data && Array.isArray(data.notes || data)) {
+            const items = (data.notes || data).slice().reverse();
+            if (!items.length) {
+              listEl.innerHTML = '<li class="list-group-item text-muted">No notes yet.</li>';
+              return;
+            }
+            listEl.innerHTML = '';
+            items.forEach(n => {
+              const li = document.createElement('li');
+              li.className = 'list-group-item';
+              const when = n.created_at ? new Date(n.created_at).toLocaleString() : '';
+              li.innerHTML = '<div class="d-flex w-100 justify-content-between">'
+                + '<h6 class="mb-1">' + (n.title || 'Untitled') + '</h6>'
+                + '<small class="text-muted">' + when + '</small>'
+                + '</div>'
+                + '<p class="mb-1">' + (n.content || '') + '</p>';
+              listEl.appendChild(li);
+            });
+          } else {
+            listEl.innerHTML = '<li class="list-group-item text-danger">Failed to load notes.</li>';
+          }
+        } catch (e) {
+          listEl.innerHTML = '<li class="list-group-item text-danger">Network error.</li>';
+        }
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        alertBox.classList.add('d-none');
+        addBtn.disabled = true;
+        addBtn.textContent = 'Saving...';
+        try {
+          const payload = {
+            title: document.getElementById('title').value.trim(),
+            content: document.getElementById('content').value.trim()
+          };
+          const res = await fetch(apiBase + '/studyzen/notes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data && data.success) {
+            showAlert('success', 'Note added.');
+            form.reset();
+            await loadNotes();
+          } else {
+            const msg = (data && (data.error || data.message)) || 'Failed to add note.';
+            showAlert('danger', msg);
+          }
+        } catch (e) {
+          showAlert('danger', 'Network error.');
+        } finally {
+          addBtn.disabled = false;
+          addBtn.textContent = 'Add Note';
+        }
+      });
+
+      refreshBtn.addEventListener('click', loadNotes);
+      loadNotes();
+    })();
+  </script>
+</body>
+</html>

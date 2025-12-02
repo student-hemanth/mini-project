@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOVA - Plan Pulse Calendar</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: #ffffff;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+    .container {
+      background: #fff;
+      border-radius: 15px;
+      padding: 20px;
+      width: 1000px;
+      margin: 30px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: 28px;
+      font-weight: bold;
+      color: #2d3748;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn {
+      background: #2b6cb0;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+    .btn:hover {
+      background: #2c5282;
+    }
+    .calendar {
+      margin-top: 15px;
+      border-collapse: collapse;
+      width: 100%;
+    }
+    .calendar th, .calendar td {
+      border: 1px solid #e2e8f0;
+      padding: 12px;
+      text-align: left;
+      height: 100px;
+      vertical-align: top;
+      position: relative;
+    }
+    .calendar th {
+      background: #f7fafc;
+      text-align: center;
+      font-weight: bold;
+      font-size: 14px;
+      color: #4a5568;
+    }
+    .date-number {
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 5px;
+      color: #2d3748;
+    }
+    .event {
+      display: block;
+      margin-top: 5px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #1a202c;
+      font-weight: 500;
+      cursor: pointer;
+      background: #edf2f7;
+      border-left: 4px solid #718096;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .event:hover {
+      transform: scale(1.03);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .hackathon { background: #ffe5e5; border-left-color: #e53e3e; }
+    .exam { background: #e9d8fd; border-left-color: #805ad5; }
+    .certification { background: #c6f6d5; border-left-color: #38a169; }
+    .job { background: #fefcbf; border-left-color: #d69e2e; }
+    .time {
+      font-size: 11px;
+      display: block;
+      opacity: 0.8;
+    }
+    .side-panel {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .panel {
+      background: #f7fafc;
+      padding: 15px;
+      border-radius: 10px;
+      width: 45%;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      color: #2d3748;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <h1>Plan Pulse - Calendar</h1>
+      <button class="btn" onclick="addEvent()">+ Add Event</button>
+    </div>
+
+    <h2 id="month-label">October 2025</h2>
+
+    <table class="calendar">
+      <tr>
+        <th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th>
+        <th>Thu</th><th>Fri</th><th>Sat</th>
+      </tr>
+      <tr>
+        <td></td><td></td><td></td><td><span class="date-number">1</span></td>
+        <td><span class="date-number">2</span></td>
+        <td><span class="date-number">3</span></td>
+        <td><span class="date-number">4</span></td>
+      </tr>
+      <tr>
+        <td><span class="date-number">5</span></td>
+        <td><span class="date-number">6</span></td>
+        <td><span class="date-number">7</span></td>
+        <td><span class="date-number">8</span></td>
+        <td><span class="date-number">9</span></td>
+        <td><span class="date-number">10</span>
+          <span class="event hackathon">Hackathon <span class="time">10:00 AM</span></span>
+        </td>
+        <td><span class="date-number">11</span></td>
+      </tr>
+      <tr>
+        <td><span class="date-number">12</span></td>
+        <td><span class="date-number">13</span></td>
+        <td><span class="date-number">14</span></td>
+        <td><span class="date-number">15</span></td>
+        <td><span class="date-number">16</span></td>
+        <td><span class="date-number">17</span></td>
+        <td><span class="date-number">18</span></td>
+      </tr>
+      <tr>
+        <td><span class="date-number">19</span></td>
+        <td><span class="date-number">20</span></td>
+        <td><span class="date-number">21</span></td>
+        <td><span class="date-number">22</span></td>
+        <td><span class="date-number">23</span></td>
+        <td><span class="date-number">24</span>
+          <span class="event exam">Exam <span class="time">02:00 PM</span></span>
+        </td>
+        <td><span class="date-number">25</span></td>
+      </tr>
+      <tr>
+        <td><span class="date-number">26</span></td>
+        <td><span class="date-number">27</span></td>
+        <td><span class="date-number">28</span></td>
+        <td><span class="date-number">29</span></td>
+        <td><span class="date-number">30</span></td>
+        <td><span class="date-number">31</span>
+          <span class="event certification">Certification <span class="time">11:00 AM</span></span>
+        </td>
+        <td></td>
+      </tr>
+    </table>
+
+    <div class="side-panel">
+      <div class="panel">
+        <h2>Filters</h2>
+        <label><input type="checkbox" checked onchange="toggleCategory('hackathon')"> Hackathons</label><br>
+        <label><input type="checkbox" checked onchange="toggleCategory('exam')"> Exams</label><br>
+        <label><input type="checkbox" checked onchange="toggleCategory('certification')"> Certifications</label><br>
+        <label><input type="checkbox" checked onchange="toggleCategory('job')"> Jobs</label>
+      </div>
+      <div class="panel">
+        <h2>Notifications</h2>
+        <p>🔔 Internship deadline tomorrow at 09:00 AM!</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function addEvent() {
+      let date = prompt("Enter date (1-31):");
+      let title = prompt("Enter event title:");
+      let category = prompt("Enter category (hackathon/exam/certification/job):");
+      let time = prompt("Enter time (e.g., 2:00 PM):");
+
+      if(date && title){
+        let cells = document.querySelectorAll(".calendar td");
+        cells.forEach(cell => {
+          let num = cell.querySelector(".date-number");
+          if(num && num.innerText == date){
+            let eventEl = document.createElement("span");
+            eventEl.className = "event " + (category || "");
+            eventEl.innerHTML = title + (time ? " <span class='time'>" + time + "</span>" : "");
+            cell.appendChild(eventEl);
+          }
+        });
+      }
+    }
+
+    function toggleCategory(category) {
+      document.querySelectorAll("." + category).forEach(el => {
+        el.style.display = (el.style.display === "none") ? "block" : "none";
+      });
+    }
+  </script>
+</body>
+</html>
